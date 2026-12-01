@@ -198,6 +198,7 @@
   "planTrialNote": "ยกเลิกได้ทุกเมื่อ และจะได้รับการแจ้งเตือนก่อนสิ้นสุดช่วงทดลองใช้",
   "premiumStartTrial": "เริ่มทดลองใช้ฟรี",
   "castWatchAd": "ดูโฆษณาเพื่อรับอีกหนึ่งครั้ง",
+  "journalWatchAd": "ดูโฆษณาเพื่อบันทึกเพิ่มอีกหนึ่งรายการ",
   "castComeTomorrow": "กลับมาใหม่พรุ่งนี้",
   "journalLimitTitle": "คุณบันทึกครบ {count} รายการฟรีแล้ว",
   "premiumBadge": "Premium",

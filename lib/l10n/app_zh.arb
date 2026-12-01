@@ -636,6 +636,7 @@
   "planTrialNote": "可隨時取消；試用到期前會收到通知。",
   "premiumStartTrial": "開始免費試用",
   "castWatchAd": "看廣告再起一卦",
+  "journalWatchAd": "看廣告多存一則",
   "castComeTomorrow": "明天再來",
   "journalLimitTitle": "卦記已達免費版上限 {count} 則",
   "@journalLimitTitle": {

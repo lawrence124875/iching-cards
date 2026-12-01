@@ -198,6 +198,7 @@
   "planTrialNote": "يمكنك الإلغاء في أيّ وقت، وستصلك رسالة تذكير قبل انتهاء الفترة التجريبيّة.",
   "premiumStartTrial": "ابدأ الفترة التجريبيّة المجانيّة",
   "castWatchAd": "مشاهدة إعلان لمرّة إضافيّة",
+  "journalWatchAd": "مشاهدة إعلان لحفظ مدوّنة إضافيّة",
   "castComeTomorrow": "العودة غدًا",
   "journalLimitTitle": "بلغت الحدّ المجّانيّ لمدوّنات الدفتر ({count})",
   "premiumBadge": "Premium",

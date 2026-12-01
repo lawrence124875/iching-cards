@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:iching_cards/core/monetization/ad_service.dart';
 import 'package:iching_cards/core/monetization/cast_quota.dart';
 import 'package:iching_cards/core/monetization/free_limits.dart';
+import 'package:iching_cards/core/monetization/journal_bonus.dart';
 import 'package:iching_cards/core/monetization/premium_service.dart';
 
 void main() {
@@ -19,7 +20,8 @@ void main() {
       const l = FreeLimits();
       expect(l.castsPerDay, 1);
       expect(l.rewardedPerDay, 1);
-      expect(l.journalMax, 30);
+      expect(l.journalMax, 10);
+      expect(l.journalRewardedPerDay, 1);
       expect(l.journalDays, 30);
     });
 
@@ -118,5 +120,21 @@ void main() {
     expect(p.price, '¥3,000');
     expect(p.monthlyEquivalent, '¥250');
     expect(p.trialDays, 7);
+  });
+
+  test('卦記看廣告多存：每天 1 次、名額永久累加、跨日可再換', () async {
+    var now = DateTime(2026, 12, 1, 9);
+    final storage = MemoryQuotaStorage();
+    final b = JournalBonus(storage: storage, clock: () => now);
+    expect(await b.extra(), 0);
+    expect(await b.canEarn(1), isTrue);
+    await b.grant();
+    expect(await b.extra(), 1);
+    expect(await b.canEarn(1), isFalse);
+    now = DateTime(2026, 12, 2, 9);
+    final reopened = JournalBonus(storage: storage, clock: () => now);
+    expect(await reopened.extra(), 1);
+    expect(await reopened.canEarn(1), isTrue);
+    expect(await reopened.canEarn(0), isFalse);
   });
 }

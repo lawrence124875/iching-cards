@@ -4,7 +4,8 @@ class FreeLimits {
   const FreeLimits({
     this.castsPerDay = 1,
     this.rewardedPerDay = 1,
-    this.journalMax = 30,
+    this.journalMax = 10,
+    this.journalRewardedPerDay = 1,
     this.journalDays = 30,
     this.freeBreathMinutes = const {1, 2},
     this.meihuaCastsPerDay = 1,
@@ -19,8 +20,11 @@ class FreeLimits {
   /// 每天最多可用獎勵廣告換幾次額外起卦。
   final int rewardedPerDay;
 
-  /// 免費版卦記上限（已存的不會被刪，只是不能再新增）。2026-11-16 Lawrence 定案：最多 30 則，且只看最近 30 天。
+  /// 免費版卦記上限（已存的不會被刪，只是不能再新增）。2026-12-01 Lawrence 改為 10 則（原 30），且只看最近 30 天。
   final int journalMax;
+
+  /// 卦記滿了，每天最多可看幾次獎勵廣告多存 1 則（2026-12-01 Lawrence）；0＝不提供廣告選項。
+  final int journalRewardedPerDay;
 
   /// 免費版卦記只顯示最近幾天（2026-11-16 Lawrence 定案，與 10 則上限並行）：較早的保留在手機上但上鎖，訂閱後全部顯示。
   final int journalDays;
@@ -43,7 +47,8 @@ class FreeLimits {
   static const remoteDefaults = <String, int>{
     'qg_free_casts_per_day': 1,
     'qg_free_rewarded_per_day': 1,
-    'qg_free_journal_max': 30,
+    'qg_free_journal_max': 10,
+    'qg_free_journal_rewarded_per_day': 1,
     'qg_free_journal_days': 30,
     'qg_meihua_free_casts_per_day': 1,
     'qg_meihua_free_rewarded_per_day': 1,
@@ -63,6 +68,7 @@ class FreeLimits {
       castsPerDay: v('qg_free_casts_per_day', min: 1),
       rewardedPerDay: v('qg_free_rewarded_per_day'),
       journalMax: v('qg_free_journal_max', min: 1, max: 100000),
+      journalRewardedPerDay: v('qg_free_journal_rewarded_per_day'),
       journalDays: v('qg_free_journal_days', min: 1, max: 3650),
       meihuaCastsPerDay: v('qg_meihua_free_casts_per_day', min: 1),
       meihuaRewardedPerDay: v('qg_meihua_free_rewarded_per_day'),

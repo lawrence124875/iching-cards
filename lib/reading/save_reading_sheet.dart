@@ -6,6 +6,7 @@ import '../core/iching/cast_result.dart';
 import '../core/journal/journal_entry.dart';
 import '../core/journal/journal_reminders.dart';
 import '../core/events/event_bus.dart';
+import '../core/monetization/ad_service.dart';
 import '../l10n/l10n.dart';
 import '../shared/premium/paywall_page.dart';
 import '../shared/widgets/reminder_picker.dart';
@@ -30,26 +31,47 @@ Future<JournalEntry?> showSaveReadingSheet(
   );
 }
 
-/// 免費版卦記上限（HANDOFF §2.1）：已存的不刪，只是不能再新增；滿了先說明，成為會員才繼續。所有存卦記的入口共用。
+/// 免費版卦記上限（HANDOFF §2.1；2026-12-01 起 10 則）：已存的不刪，只是不能再新增；滿了跳出「看廣告多存 1 則（每天 1 次）／訂閱」。所有存卦記的入口共用。
 Future<bool> journalHasRoom(BuildContext context) async {
   final s = AppServices.of(context);
   final journal = s.journal;
-  if (s.isPremium || journal == null || (await journal.all()).length < s.limits.journalMax) return true;
+  if (s.isPremium || journal == null) return true;
+  final max = s.limits.journalMax + await s.journalBonus.extra();
+  if ((await journal.all()).length < max) return true;
   if (!context.mounted) return false;
   final l = context.l10n;
   s.events.emit(const HitFreeLimit(type: 'journal'));
+  final canAd = await s.journalBonus.canEarn(s.limits.journalRewardedPerDay);
+  if (!context.mounted) return false;
   final choice = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(l.journalLimitTitle(s.limits.journalMax)),
       content: Text(l.journalLimitBody),
+      actionsOverflowDirection: VerticalDirection.up,
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.notNow)),
+        if (canAd) OutlinedButton(onPressed: () => Navigator.pop(ctx, 'ad'), child: Text(l.journalWatchAd)),
         FilledButton(onPressed: () => Navigator.pop(ctx, 'premium'), child: Text(l.menuPremium)),
       ],
     ),
   );
-  if (!context.mounted || choice != 'premium') return false;
+  if (!context.mounted) return false;
+  if (choice == 'ad') {
+    final outcome = await s.ads.showRewarded();
+    switch (outcome) {
+      case RewardedOutcome.earned:
+        s.events.emit(const RewardedAdShown(source: 'journal', rewarded: true));
+      case RewardedOutcome.dismissed:
+        s.events.emit(const RewardedAdShown(source: 'journal', rewarded: false));
+        return false; // 中途關掉不給
+      case RewardedOutcome.failed:
+        s.events.emit(const RewardedAdFailed(source: 'journal')); // 載入失敗、無填充：比照起卦照樣給
+    }
+    await s.journalBonus.grant();
+    return true;
+  }
+  if (choice != 'premium') return false;
   return openPaywall(context, source: 'journal_limit');
 }
 

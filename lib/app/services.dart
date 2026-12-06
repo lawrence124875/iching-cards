@@ -13,6 +13,7 @@ import '../core/journal/file_journal_store.dart';
 import '../core/onboarding/intro_store.dart';
 import '../core/monetization/ad_service.dart';
 import '../core/monetization/cast_quota.dart';
+import '../core/monetization/journal_bonus.dart';
 import '../core/monetization/free_limits.dart';
 import '../core/monetization/premium_service.dart';
 import '../core/daily/daily_hexagram.dart';
@@ -54,11 +55,13 @@ class Services {
     FreeLimits? limits,
     CastQuota? quota,
     CastQuota? meihuaQuota,
+    JournalBonus? journalBonus,
     DailyHexagramStore? dailyHexagram,
     QuizProgress? quiz,
     GuyingPref? guying,
     ThemePref? theme,
-  })  : guying = guying ?? GuyingPref(),
+  })  : journalBonus = journalBonus ?? JournalBonus(),
+        guying = guying ?? GuyingPref(),
         theme = theme ?? ThemePref(),
         dailyHexagram = dailyHexagram ?? DailyHexagramStore(),
         quiz = quiz ?? QuizProgress(),
@@ -109,6 +112,7 @@ class Services {
       limits: limits,
       quota: CastQuota(limits: limits),
       meihuaQuota: CastQuota(limits: limits.meihua, storage: FileQuotaStorage(fileName: 'meihua_quota.json')),
+      journalBonus: JournalBonus(storage: FileQuotaStorage(fileName: 'journal_bonus.json')),
       dailyHexagram: DailyHexagramStore(storage: FileQuotaStorage(fileName: 'daily_hexagram.json')),
       quiz: QuizProgress(storage: FileQuotaStorage(fileName: 'hexagram_quiz.json')),
       guying: GuyingPref(storage: FileQuotaStorage(fileName: 'guying.json')),
@@ -174,6 +178,9 @@ class Services {
 
   /// 梅花易數的每日額度（與 [quota] 分開算）。
   final CastQuota meihuaQuota;
+
+  /// 免費卦記看廣告多存的名額。
+  final JournalBonus journalBonus;
 
   /// 今日一卦（不計入每日起卦次數，0.9.0）。
   final DailyHexagramStore dailyHexagram;

@@ -553,6 +553,7 @@
   "planTrialNote": "Cancel anytime. You’ll be notified before the trial ends.",
   "premiumStartTrial": "Start Free Trial",
   "castWatchAd": "Watch an ad for one more cast",
+  "journalWatchAd": "Watch an ad to save one more",
   "castComeTomorrow": "Come back tomorrow",
   "journalLimitTitle": "You’ve reached the free limit of {count} journal entries",
   "premiumBadge": "Premium",

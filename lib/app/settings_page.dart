@@ -142,6 +142,12 @@ class SettingsPage extends StatelessWidget {
             desc: l.otherAppEnglishDesc,
             url: 'https://play.google.com/store/apps/details?id=tw.bcc.englishapp',
           ),
+          _OtherApp(
+            icon: 'assets/other_apps/qimen.png',
+            name: l.otherAppQimenName,
+            desc: l.otherAppQimenDesc,
+            url: 'https://play.google.com/store/apps/details?id=com.lclab.qimen',
+          ),
         ],
       ),
     );

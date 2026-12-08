@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">今日の一卦</string>
+    <string name="qg_widget_prompt">今日の卦をめくる</string>
+    <string name="qg_widget_description">今日の卦とひとことヒントをホーム画面に</string>
+</resources>

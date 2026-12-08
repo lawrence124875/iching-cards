@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">Hexagramm des Tages</string>
+    <string name="qg_widget_prompt">Das Hexagramm für heute aufdecken</string>
+    <string name="qg_widget_description">Das Hexagramm des Tages und ein Tipp auf deinem Startbildschirm</string>
+</resources>

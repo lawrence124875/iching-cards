@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="qg_widget_bg">#FFFBF7EE</color>
+    <color name="qg_widget_border">#FFA8957B</color>
+    <color name="qg_widget_gold">#FF946C2A</color>
+    <color name="qg_widget_text">#FF2E2922</color>
+    <color name="qg_widget_sub">#FF6E6555</color>
+</resources>

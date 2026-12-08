@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">Hexagram of the Day</string>
+    <string name="qg_widget_prompt">Turn over today’s hexagram</string>
+    <string name="qg_widget_description">Today\'s hexagram and one tip, right on your home screen</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">Günün heksagramı</string>
+    <string name="qg_widget_prompt">Bugünün heksagramını çevir</string>
+    <string name="qg_widget_description">Günün heksagramı ve bir ipucu ana ekranınızda</string>
+</resources>

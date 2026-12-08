@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/events/event_bus.dart';
+import '../features/daily/home_widget_sync.dart';
 import '../l10n/l10n.dart';
 import '../features/intro/intro_page.dart';
 import 'feature_registry.dart';
@@ -63,8 +64,9 @@ class _IchingAppState extends State<IchingApp> with WidgetsBindingObserver {
     // 看到解讀＝今天起過卦：每日一卦提醒改從明天開始
     // 第一次看到解讀時才請求通知權限（啟動時不請求，避免英文 App v9～10 的啟動當機）
     _readings = services.events.on<ReadingShown>().listen((_) => _refreshDaily(services, allowAsk: true));
+    HomeWidgetSync.listen(_open); // App 執行中點桌面小工具
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final p = reminders.takeLaunchPayload();
+      final p = reminders.takeLaunchPayload() ?? await HomeWidgetSync.takeLaunch();
       if (p != null) {
         _open(p);
       } else {
@@ -75,7 +77,14 @@ class _IchingAppState extends State<IchingApp> with WidgetsBindingObserver {
       }
       // 介紹看完才排每日一卦提醒（預設開啟）；啟動時不請求權限，已允許就照常排
       await _refreshDaily(services);
+      await HomeWidgetSync.push(services);
     });
+  }
+
+  /// 回到 App 時更新桌面小工具（換日、換語言後保持一致）。
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) HomeWidgetSync.push(AppServices.of(context));
   }
 
   Future<void> _refreshDaily(Services services, {bool allowAsk = false}) async {

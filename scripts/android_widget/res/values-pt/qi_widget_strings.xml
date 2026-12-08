@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">Hexagrama do dia</string>
+    <string name="qg_widget_prompt">Virar o hexagrama de hoje</string>
+    <string name="qg_widget_description">O hexagrama de hoje e uma dica na sua tela inicial</string>
+</resources>

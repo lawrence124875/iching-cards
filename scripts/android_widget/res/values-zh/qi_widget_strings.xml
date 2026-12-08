@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">今日一卦</string>
+    <string name="qg_widget_prompt">翻开今天的卦</string>
+    <string name="qg_widget_description">每天在桌面看今日一卦与一句提示</string>
+</resources>

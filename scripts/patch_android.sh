@@ -197,6 +197,46 @@ else
   echo "::error::無邊框設定失敗"; exit 1
 fi
 
+# 今日一卦桌面小工具（0.14.0，只有 Android）：原生 AppWidgetProvider，不用 home_widget 套件（免得拉高 compileSdk）。
+# 檔案在 scripts/android_widget/：Kotlin 放到 MainActivity 同一套件，res 直接複製；
+# MainActivity 接上 MethodChannel qiangua/widget（Dart：lib/features/daily/home_widget_sync.dart）與 onNewIntent。
+PKG=$(grep -m1 '^package ' "$MAIN_ACTIVITY" | awk '{print $2}')
+sed "s/__PKG__/${PKG}/" scripts/android_widget/QiWidget.kt > "$(dirname "$MAIN_ACTIVITY")/QiWidget.kt"
+cp -r scripts/android_widget/res/. android/app/src/main/res/
+python3 - "$MANIFEST" "$MAIN_ACTIVITY" << 'PYEOF'
+import sys
+manifest, activity = sys.argv[1], sys.argv[2]
+m = open(manifest, encoding="utf-8").read()
+if "QiWidgetProvider" not in m:
+    block = '''        <receiver android:name=".QiWidgetProvider"
+            android:label="@string/qg_widget_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/qi_widget_info" />
+        </receiver>
+    </application>'''
+    m = m.replace("    </application>", block, 1)
+    open(manifest, "w", encoding="utf-8").write(m)
+k = open(activity, encoding="utf-8").read()
+if "QiWidget.attach" not in k:
+    k = k.replace("super.configureFlutterEngine(flutterEngine)\n",
+                  "super.configureFlutterEngine(flutterEngine)\n        QiWidget.attach(this, flutterEngine)\n", 1)
+    k = k.replace("    override fun configureFlutterEngine(",
+                  "    override fun onNewIntent(intent: Intent) {\n        super.onNewIntent(intent)\n        QiWidget.onNewIntent(intent)\n    }\n\n    override fun configureFlutterEngine(", 1)
+    open(activity, "w", encoding="utf-8").write(k)
+PYEOF
+if grep -q QiWidgetProvider "$MANIFEST" && grep -q 'QiWidget.attach' "$MAIN_ACTIVITY" && grep -q 'QiWidget.onNewIntent' "$MAIN_ACTIVITY"; then
+  echo "已加入今日一卦桌面小工具"
+else
+  echo "::error::桌面小工具設定失敗"; exit 1
+fi
+
 # 桌面圖示（謙卦卦卡）：覆蓋 flutter create 的預設圖示，含 Android 8+ 自適應圖示
 cp -r branding/android/res/. android/app/src/main/res/
 echo "已套用桌面圖示"

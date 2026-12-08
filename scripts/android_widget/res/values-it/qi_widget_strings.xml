@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">Esagramma del giorno</string>
+    <string name="qg_widget_prompt">Scopri l’esagramma di oggi</string>
+    <string name="qg_widget_description">L’esagramma di oggi e un consiglio sulla schermata Home</string>
+</resources>

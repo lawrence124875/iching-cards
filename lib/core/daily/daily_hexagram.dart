@@ -45,6 +45,10 @@ class DailyHexagramStore {
         lines: [for (final yang in HexagramTable.byNumber(hex).lines) yang ? LineValue.youngYang : LineValue.youngYin],
       );
 
+  /// 這一天固定用哪一組解讀（同一天看到同一組；今日一卦頁與桌面小工具共用）。
+  static int readingIndex(DateTime n, int count) =>
+      count == 0 ? 0 : (n.year * 372 + n.month * 31 + n.day) % count;
+
   static int _streakOf(Map<String, Object?> j) => (j['streak'] as num?)?.toInt() ?? 1;
 
   static DateTime _yesterday(DateTime now) => DateTime(now.year, now.month, now.day - 1);

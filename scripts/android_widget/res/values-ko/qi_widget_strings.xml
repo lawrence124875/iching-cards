@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">오늘의 괘</string>
+    <string name="qg_widget_prompt">오늘의 괘 뒤집기</string>
+    <string name="qg_widget_description">오늘의 괘와 한 줄 팁을 홈 화면에서</string>
+</resources>

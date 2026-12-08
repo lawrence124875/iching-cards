@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">سداسيّ اليوم</string>
+    <string name="qg_widget_prompt">اكشف سداسيّ اليوم</string>
+    <string name="qg_widget_description">سداسيّ اليوم ونصيحة واحدة على شاشتك الرئيسية</string>
+</resources>

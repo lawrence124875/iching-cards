@@ -16,6 +16,7 @@ import 'core/monetization/free_limits.dart';
 import 'core/revenuecat/revenuecat_premium.dart';
 import 'core/telemetry/analytics_listener.dart';
 import 'core/telemetry/usage_sharing.dart';
+import 'features/daily/home_widget_sync.dart';
 import 'l10n/l10n.dart';
 
 Future<void> main() async {
@@ -60,6 +61,7 @@ Future<void> main() async {
   AnalyticsListener(services.events, services.analytics); // 全 App 存活期間都在，不需 dispose
   await services.reminders.init(); // 不拋例外；失敗時提醒功能停用
   await services.theme.ready; // 外觀設定先讀好，開機不閃另一種配色
+  HomeWidgetSync.enabled = true; // 今日一卦桌面小工具（Android）
   runApp(AppServices(services: services, child: const IchingApp()));
   appStarted = true;
   syncAds();

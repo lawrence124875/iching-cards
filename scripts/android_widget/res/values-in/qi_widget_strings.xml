@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">Heksagram Hari Ini</string>
+    <string name="qg_widget_prompt">Buka heksagram hari ini</string>
+    <string name="qg_widget_description">Heksagram hari ini dan satu saran di layar utama</string>
+</resources>

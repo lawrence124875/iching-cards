@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qg_widget_label">Quẻ hôm nay</string>
+    <string name="qg_widget_prompt">Lật quẻ hôm nay</string>
+    <string name="qg_widget_description">Quẻ hôm nay và một gợi ý ngay trên màn hình chính</string>
+</resources>

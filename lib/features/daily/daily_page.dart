@@ -12,6 +12,7 @@ import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/card_back.dart';
 import '../../shared/widgets/card_face.dart';
 import '../../shared/widgets/flip_card.dart';
+import 'home_widget_sync.dart';
 
 /// 今日一卦（0.9.0）：翻開今天的卦 → 卦名、這一天的一組解讀標題與「給現在的你」→ 看完整解讀。
 /// 同一天再打開看到的是同一卦（[DailyHexagramStore]）；不計入每日免費起卦次數（2026-11-13 Lawrence 決定）。
@@ -50,6 +51,7 @@ class _DailyPageState extends State<DailyPage> {
     final hex = await _s.dailyHexagram.drawToday(DateTime.now(), _s.random);
     await _s.quota.recordCast(counted: false); // 只記「今天起過卦」（每日提醒用），不扣次數
     final content = await _s.content.hexagram(hex);
+    HomeWidgetSync.push(_s); // 桌面小工具改顯示今天的卦
     if (!mounted) return;
     setState(() {
       _hex = hex;
@@ -58,10 +60,7 @@ class _DailyPageState extends State<DailyPage> {
   }
 
   /// 這一天固定用哪一組解讀（同一天看到同一組）。
-  int _readingIndex(int count) {
-    final n = DateTime.now();
-    return count == 0 ? 0 : (n.year * 372 + n.month * 31 + n.day) % count;
-  }
+  int _readingIndex(int count) => DailyHexagramStore.readingIndex(DateTime.now(), count);
 
   @override
   Widget build(BuildContext context) {

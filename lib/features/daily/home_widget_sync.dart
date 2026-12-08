@@ -12,7 +12,10 @@ import '../../l10n/l10n.dart';
 class HomeWidgetSync {
   static const _channel = MethodChannel('qiangua/widget');
 
-  static bool get _supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  /// 只有正式啟動（main.dart）才開；單元測試沒有原生端，不打通道。
+  static bool enabled = false;
+
+  static bool get _supported => enabled && !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   /// 更新小工具；任何錯誤都吞掉（小工具不能影響 App）。
   static Future<void> push(Services s) async {

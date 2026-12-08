@@ -6,7 +6,7 @@ import '../../core/daily/daily_hexagram.dart';
 import '../../core/iching/hexagram_table.dart';
 import '../../l10n/l10n.dart';
 
-/// 今日一卦桌面小工具（0.14.0，只有 Android；原生端 scripts/android_widget/QiWidget.kt）。
+/// 今日一卦桌面小工具（Android 0.14.0：scripts/android_widget/QiWidget.kt；iOS 17+ 0.14.1：ios_extra/QianguaWidget）。
 /// 把今天的卦（或「還沒翻」）與介面語言的文字交給小工具；小工具自己比對日期，隔天自動變回「翻開今天的卦」。
 /// 今日提示＝當天那組解讀的「可以怎麼做」（與今日一卦頁同一組）。
 class HomeWidgetSync {
@@ -15,7 +15,7 @@ class HomeWidgetSync {
   /// 只有正式啟動（main.dart）才開；單元測試沒有原生端，不打通道。
   static bool enabled = false;
 
-  static bool get _supported => enabled && !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  static bool get _supported => enabled && !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
   /// 更新小工具；任何錯誤都吞掉（小工具不能影響 App）。
   static Future<void> push(Services s) async {

@@ -5,7 +5,7 @@ import WidgetKit
 // App 把今天的卦寫進 App Group（qg_w_*）；這裡比對日期，存的不是今天就顯示「翻開今天的卦」，
 // 並在零點排一筆 timeline，隔天自動變回未翻狀態。點一下打開 App（首頁「今日」分頁）。
 
-private struct Palette {
+struct Palette {
   let bg, border, gold, text, sub: Color
   static func of(_ scheme: ColorScheme) -> Palette {
     func c(_ hex: UInt32) -> Color {

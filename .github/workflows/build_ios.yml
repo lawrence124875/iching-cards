@@ -153,9 +153,20 @@ jobs:
           f="iching_${ver}_ios_run${n}${FORCE_PREMIUM:+_premium}_unsigned.ipa"
           mkdir -p ipa/Payload
           cp -R build/ios/iphoneos/Runner.app ipa/Payload/
+          app=ipa/Payload/Runner.app
+          # 今日一卦小工具：版本號跟 App 一致；ad-hoc 簽章帶 entitlements，Impactor 才會替 App 與小工具註冊同一個 App Group
+          appex="$app/PlugIns/QianguaWidget.appex"
+          test -d "$appex" || { echo "::error::IPA 裡沒有 QianguaWidget.appex"; exit 1; }
+          for k in CFBundleShortVersionString CFBundleVersion; do
+            /usr/libexec/PlistBuddy -c "Set :$k $(/usr/libexec/PlistBuddy -c "Print :$k" "$app/Info.plist")" "$appex/Info.plist"
+          done
+          for fw in "$app"/Frameworks/*; do codesign -f -s - "$fw"; done
+          codesign -f -s - --entitlements ios/QianguaWidget/QianguaWidget.entitlements "$appex"
+          codesign -f -s - --entitlements ios/Runner/Runner.entitlements "$app"
+          codesign -d --entitlements - "$appex" 2>&1 | grep -q application-groups || echo "::warning::小工具簽章未見 application-groups"
           (cd ipa && zip -qry "../$f" Payload)
           du -sh "$f"
-          printf '%s\n' "commit ${{ github.sha }}；未簽章 IPA，需用 Sideloadly 等工具以 Apple ID 簽章後安裝（REFERENCE §24）。" > notes.md
+          printf '%s\n' "commit ${{ github.sha }}；未簽章 IPA，用 Impactor 以 Apple ID 簽章後安裝（免費帳號 7 天需重簽）。含今日一卦桌面小工具（iOS 17+）。" > notes.md
           # 自用解鎖版用另一個 tag 前綴，不會被下方「只保留最近 3 個」刪掉。
           tag="iching-ios-run${n}"
           [ -z "${FORCE_PREMIUM}" ] || tag="iching-personal-ios-run${n}"

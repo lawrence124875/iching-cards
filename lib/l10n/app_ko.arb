@@ -398,5 +398,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "들으며 외우는 영어 단어, 화면이 꺼져도 재생",
   "otherAppQimenName": "기문나침반",
-  "otherAppQimenDesc": "기문둔갑 풍수 나침반, 길한 방위와 택일"
+  "otherAppQimenDesc": "기문둔갑 풍수 나침반, 길한 방위와 택일",
+  "onboardTrialTitle": "{days}일 무료 체험",
+  "onboardUpgradeTitle": "멤버십 시작하기",
+  "onboardTrialIntro": "첫 풀이를 마쳤어요. 멤버십으로 누릴 수 있는 것:",
+  "onboardTrialSeePlans": "요금제 보기",
+  "onboardTrialLater": "다음에 할게요"
 }

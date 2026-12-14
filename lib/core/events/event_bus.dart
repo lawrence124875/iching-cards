@@ -78,11 +78,28 @@ class InterstitialFailed extends AppEvent {
   final String reason;
 }
 
-/// 打開訂閱頁（source：cast_limit、journal_limit、breath、menu、lesson）。
+/// 打開訂閱頁（source：cast_limit、journal_limit、breath、menu、lesson、onboard_trial…）。
 class PaywallShown extends AppEvent {
   const PaywallShown({required this.source});
 
   final String source;
+}
+
+/// 新使用者免費試用面板（第一次解讀後回到首頁，只一次）顯示了；[trialDays]＝面板上的試用天數，沒有試用為 0。
+class OnboardTrialShown extends AppEvent {
+  const OnboardTrialShown({required this.trialDays});
+
+  final int trialDays;
+}
+
+/// 在新使用者免費試用面板按「查看方案」（接著開訂閱頁，source：onboard_trial）。
+class OnboardTrialTapped extends AppEvent {
+  const OnboardTrialTapped();
+}
+
+/// 在新使用者免費試用面板按「先不用」或滑掉。
+class OnboardTrialDismissed extends AppEvent {
+  const OnboardTrialDismissed();
 }
 
 /// 開始免費試用（period：yearly、monthly）。

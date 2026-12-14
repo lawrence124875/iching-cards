@@ -753,5 +753,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "Hafal kosakata bahasa Inggris dengan mendengar, bahkan saat layar terkunci",
   "otherAppQimenName": "Kompas Qimen",
-  "otherAppQimenDesc": "Kompas feng shui Qi Men Dun Jia dan arah hoki"
+  "otherAppQimenDesc": "Kompas feng shui Qi Men Dun Jia dan arah hoki",
+  "onboardTrialTitle": "Coba gratis {days} hari",
+  "onboardUpgradeTitle": "Upgrade ke Premium",
+  "onboardTrialIntro": "Kamu sudah menyelesaikan ulasan pertamamu. Dengan Premium kamu mendapat:",
+  "onboardTrialSeePlans": "Lihat paket",
+  "onboardTrialLater": "Nanti saja"
 }

@@ -398,5 +398,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "Aprende palabras en inglés escuchando, incluso con la pantalla bloqueada",
   "otherAppQimenName": "Brújula Qimen",
-  "otherAppQimenDesc": "Brújula feng shui Qi Men Dun Jia y direcciones propicias"
+  "otherAppQimenDesc": "Brújula feng shui Qi Men Dun Jia y direcciones propicias",
+  "onboardTrialTitle": "Prueba gratis {days} días",
+  "onboardUpgradeTitle": "Hazte Premium",
+  "onboardTrialIntro": "Has completado tu primera lectura. Con Premium tienes:",
+  "onboardTrialSeePlans": "Ver planes",
+  "onboardTrialLater": "Ahora no"
 }

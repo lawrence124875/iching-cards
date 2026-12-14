@@ -398,5 +398,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "Học từ vựng tiếng Anh bằng cách nghe, phát được cả khi khóa màn hình",
   "otherAppQimenName": "La Bàn Kỳ Môn",
-  "otherAppQimenDesc": "La bàn phong thủy Kỳ Môn Độn Giáp, hướng tốt"
+  "otherAppQimenDesc": "La bàn phong thủy Kỳ Môn Độn Giáp, hướng tốt",
+  "onboardTrialTitle": "Dùng thử miễn phí {days} ngày",
+  "onboardUpgradeTitle": "Nâng cấp thành viên",
+  "onboardTrialIntro": "Bạn đã xem xong lời giải đầu tiên. Khi là thành viên, bạn được:",
+  "onboardTrialSeePlans": "Xem các gói",
+  "onboardTrialLater": "Để sau"
 }

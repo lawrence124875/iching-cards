@@ -398,5 +398,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "聞いて覚える英単語、画面ロック中も再生",
   "otherAppQimenName": "奇門羅盤",
-  "otherAppQimenDesc": "奇門遁甲の盤を方位に重ねる風水コンパス"
+  "otherAppQimenDesc": "奇門遁甲の盤を方位に重ねる風水コンパス",
+  "onboardTrialTitle": "{days}日間 無料でお試し",
+  "onboardUpgradeTitle": "メンバーになる",
+  "onboardTrialIntro": "はじめての解読が終わりました。メンバーになると：",
+  "onboardTrialSeePlans": "プランを見る",
+  "onboardTrialLater": "今はしない"
 }

@@ -398,5 +398,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "Nauka angielskich słówek ze słuchu, nawet przy zablokowanym ekranie",
   "otherAppQimenName": "Kompas Qimen",
-  "otherAppQimenDesc": "Kompas feng shui Qi Men Dun Jia i pomyślne kierunki"
+  "otherAppQimenDesc": "Kompas feng shui Qi Men Dun Jia i pomyślne kierunki",
+  "onboardTrialTitle": "Wypróbuj za darmo przez {days} dni",
+  "onboardUpgradeTitle": "Przejdź na Premium",
+  "onboardTrialIntro": "Twój pierwszy odczyt jest gotowy. Z Premium zyskujesz:",
+  "onboardTrialSeePlans": "Zobacz plany",
+  "onboardTrialLater": "Nie teraz"
 }

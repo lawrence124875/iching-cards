@@ -124,6 +124,7 @@ class _IchingAppState extends State<IchingApp> with WidgetsBindingObserver {
   Widget _app() {
     return MaterialApp(
       navigatorKey: _navigatorKey,
+      navigatorObservers: [homeRouteObserver], // 回到首頁時通知 HomePage（新使用者免費試用面板）
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       // 介面語言（REFERENCE §16）：只開放內容已完整翻譯的語言（AppLanguages.enabled），

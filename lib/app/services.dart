@@ -14,6 +14,7 @@ import '../core/onboarding/intro_store.dart';
 import '../core/monetization/ad_service.dart';
 import '../core/monetization/cast_quota.dart';
 import '../core/monetization/journal_bonus.dart';
+import '../core/monetization/onboard_trial.dart';
 import '../core/monetization/free_limits.dart';
 import '../core/monetization/premium_service.dart';
 import '../core/daily/daily_hexagram.dart';
@@ -60,7 +61,9 @@ class Services {
     QuizProgress? quiz,
     GuyingPref? guying,
     ThemePref? theme,
+    OnboardTrial? onboardTrial,
   })  : journalBonus = journalBonus ?? JournalBonus(),
+        onboardTrial = onboardTrial ?? OnboardTrial(events: events),
         guying = guying ?? GuyingPref(),
         theme = theme ?? ThemePref(),
         dailyHexagram = dailyHexagram ?? DailyHexagramStore(),
@@ -88,9 +91,10 @@ class Services {
       dailyChannelName: () => L10n.current.dailyReminderChannelName,
       dailyChannelDescription: () => L10n.current.dailyReminderChannelDescription,
     );
+    final events = EventBus();
     return Services(
       content: AssetContentSource(folder: () => L10n.contentFolder),
-      events: EventBus(),
+      events: events,
       focusRule: const ZhuXiFocusRule(),
       random: Random.secure(),
       reminders: reminders,
@@ -117,6 +121,7 @@ class Services {
       quiz: QuizProgress(storage: FileQuotaStorage(fileName: 'hexagram_quiz.json')),
       guying: GuyingPref(storage: FileQuotaStorage(fileName: 'guying.json')),
       theme: ThemePref(storage: FileQuotaStorage(fileName: 'theme.json')),
+      onboardTrial: OnboardTrial(events: events, storage: FileQuotaStorage(fileName: 'onboard_trial.json')),
     );
   }
 
@@ -187,6 +192,9 @@ class Services {
 
   /// 認卦練習進度（0.9.0）。
   final QuizProgress quiz;
+
+  /// 新使用者免費試用面板（第一次解讀後回到首頁時顯示一次，0.15.0）。
+  final OnboardTrial onboardTrial;
 
   bool get isPremium => premium.isPremium.value;
 }

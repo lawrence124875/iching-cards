@@ -398,5 +398,10 @@
   "otherAppEnglishName": "智慧听觉巡航",
   "otherAppEnglishDesc": "用听的背英文单词，锁屏也能播放",
   "otherAppQimenName": "奇门罗盘",
-  "otherAppQimenDesc": "奇门遁甲排盘＋风水罗盘，实时找吉方"
+  "otherAppQimenDesc": "奇门遁甲排盘＋风水罗盘，实时找吉方",
+  "onboardTrialTitle": "免费试用 {days} 天",
+  "onboardUpgradeTitle": "升级会员",
+  "onboardTrialIntro": "完成了第一次解读。成为会员，可以：",
+  "onboardTrialSeePlans": "查看方案",
+  "onboardTrialLater": "先不用"
 }

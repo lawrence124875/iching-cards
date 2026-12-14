@@ -398,5 +398,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "Aprenda palavras em inglês ouvindo, mesmo com a tela bloqueada",
   "otherAppQimenName": "Bússola Qimen",
-  "otherAppQimenDesc": "Bússola feng shui Qi Men Dun Jia e direções favoráveis"
+  "otherAppQimenDesc": "Bússola feng shui Qi Men Dun Jia e direções favoráveis",
+  "onboardTrialTitle": "Teste grátis por {days} dias",
+  "onboardUpgradeTitle": "Seja Premium",
+  "onboardTrialIntro": "Você concluiu sua primeira leitura. Com o Premium você tem:",
+  "onboardTrialSeePlans": "Ver planos",
+  "onboardTrialLater": "Agora não"
 }

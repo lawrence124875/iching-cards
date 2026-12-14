@@ -398,5 +398,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "Ekran kilitliyken bile dinleyerek İngilizce kelimeler öğren",
   "otherAppQimenName": "Qimen Pusulası",
-  "otherAppQimenDesc": "Qi Men Dun Jia feng shui pusulası ve uğurlu yönler"
+  "otherAppQimenDesc": "Qi Men Dun Jia feng shui pusulası ve uğurlu yönler",
+  "onboardTrialTitle": "{days} gün ücretsiz dene",
+  "onboardUpgradeTitle": "Premium’a geç",
+  "onboardTrialIntro": "İlk okumanı tamamladın. Premium’da seni bekleyenler:",
+  "onboardTrialSeePlans": "Planları gör",
+  "onboardTrialLater": "Şimdi değil"
 }

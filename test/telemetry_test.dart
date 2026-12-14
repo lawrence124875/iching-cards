@@ -41,6 +41,9 @@ void main() {
     const Subscribed(period: 'yearly'),
     const Restored(),
     const CrossFeedback(verified: 'yes'),
+    const OnboardTrialShown(trialDays: 7),
+    const OnboardTrialTapped(),
+    const OnboardTrialDismissed(),
   ];
 
   test('雙卦交叉回饋只送選項值', () {
@@ -85,6 +88,9 @@ void main() {
       'qg_purchase',
       'qg_restore',
       'qg_cross_feedback',
+      'qg_onboard_trial_shown',
+      'qg_onboard_trial_tap',
+      'qg_onboard_trial_dismiss',
     ]);
     expect(rec.logged.first.$2, {'method': 'coins', 'hexagram': 15, 'has_changed': 1});
     final byName = {for (final e in rec.logged) e.$1: e.$2};

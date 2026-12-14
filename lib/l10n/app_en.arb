@@ -753,5 +753,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "Learn English words by listening, even with the screen locked",
   "otherAppQimenName": "Qimen Compass",
-  "otherAppQimenDesc": "Qi Men Dun Jia feng shui compass and lucky directions"
+  "otherAppQimenDesc": "Qi Men Dun Jia feng shui compass and lucky directions",
+  "onboardTrialTitle": "Try free for {days} days",
+  "onboardUpgradeTitle": "Upgrade to Premium",
+  "onboardTrialIntro": "You’ve finished your first reading. With Premium you get:",
+  "onboardTrialSeePlans": "See plans",
+  "onboardTrialLater": "Not now"
 }

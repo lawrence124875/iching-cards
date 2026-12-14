@@ -398,5 +398,10 @@
   "otherAppEnglishName": "English Words Audio Cruise",
   "otherAppEnglishDesc": "احفظ الكلمات الإنجليزية بالاستماع، حتى مع قفل الشاشة",
   "otherAppQimenName": "بوصلة تشيمن",
-  "otherAppQimenDesc": "بوصلة فنغ شوي بنظام تشي من دون جيا واتجاهات مناسبة"
+  "otherAppQimenDesc": "بوصلة فنغ شوي بنظام تشي من دون جيا واتجاهات مناسبة",
+  "onboardTrialTitle": "فترة تجريبيّة مجانيّة {days} يوم",
+  "onboardUpgradeTitle": "الترقية إلى Premium",
+  "onboardTrialIntro": "أنهيت أوّل شرح لك. مع Premium تحصل على:",
+  "onboardTrialSeePlans": "عرض الخطط",
+  "onboardTrialLater": "ليس الآن"
 }

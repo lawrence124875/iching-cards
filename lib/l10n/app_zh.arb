@@ -1068,5 +1068,17 @@
   "otherAppEnglishName": "智慧聽覺巡航",
   "otherAppEnglishDesc": "用聽的背英文單字，鎖螢幕也能播",
   "otherAppQimenName": "奇門羅盤",
-  "otherAppQimenDesc": "奇門遁甲排盤＋風水羅盤，即時找吉方"
+  "otherAppQimenDesc": "奇門遁甲排盤＋風水羅盤，即時找吉方",
+  "onboardTrialTitle": "免費試用 {days} 天",
+  "@onboardTrialTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardUpgradeTitle": "升級會員",
+  "onboardTrialIntro": "完成了第一次解讀。成為會員，可以：",
+  "onboardTrialSeePlans": "查看方案",
+  "onboardTrialLater": "先不用"
 }

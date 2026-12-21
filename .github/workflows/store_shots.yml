@@ -111,26 +111,24 @@ jobs:
       - name: 安裝套件
         run: flutter pub get
 
-      # 2026-11-23 新增 5 語（de fr it tr pl）：沒有舊截圖，先渲染完整 8 張（raw-01…08）；失敗只警告，Play 會沿用預設語言截圖。
-      - name: 渲染新語言完整 8 張
-        run: |
-          for l in de fr it tr pl; do
-            SCREENSHOT_OUT=/tmp/shots/$l SCREENSHOT_LANG=$l flutter test --no-pub screenshots/store_screenshots_test.dart > /tmp/full-$l.log 2>&1 \
-              || { echo "::warning::$l 完整截圖失敗"; grep -E "Error|Exception|Expected|Bad state|store_screenshots_test.dart:" /tmp/full-$l.log | head -8 | while IFS= read -r line; do echo "::warning::$l $line"; done; }
-          done
-
-      - name: 渲染 16 語古圖
+      # 本次要做哪些語言（改這三行即可）：
+      #   FULL_LANGS：用該語言介面渲染完整 8 張；GUYING_LANGS：只重做古圖那張；
+      #   EN_UI_LANGS：App 沒有此語言、只翻商店（2026-12-21 nl sv）→ 用英文介面畫面＋該語標語。
+      - name: 渲染
+        env:
+          FULL_LANGS: ''
+          GUYING_LANGS: ''
+          EN_UI_LANGS: 'nl sv'
         run: |
           set -euo pipefail
-          for l in zh-Hant zh-Hans en ja ko vi es pt-BR id th ar de fr it tr pl; do
-            SCREENSHOT_ONLY=guying SCREENSHOT_OUT=/tmp/shots/$l SCREENSHOT_LANG=$l flutter test --no-pub screenshots/store_screenshots_test.dart > /tmp/shot-$l.log 2>&1 \
-              || { tail -40 /tmp/shot-$l.log; grep -E "Error|Exception|Expected" /tmp/shot-$l.log | head -10 | while IFS= read -r line; do echo "::error::$l $line"; done; exit 1; }
-            if [ ! -s /tmp/shots/$l/raw-09.png ]; then
-              grep -vE "^\s*$" /tmp/shot-$l.log | tail -15 | while IFS= read -r line; do echo "::error::$l $line"; done
-              ls -la /tmp/shots/$l || true
-              exit 1
-            fi
-          done
+          echo "FULL_LANGS='$FULL_LANGS' GUYING_LANGS='$GUYING_LANGS' EN_UI_LANGS='$EN_UI_LANGS'" > /tmp/langs.env
+          shot() { # $1 語言 $2 輸出 $3 only
+            SCREENSHOT_ONLY=$3 SCREENSHOT_OUT=$2 SCREENSHOT_LANG=$1 flutter test --no-pub screenshots/store_screenshots_test.dart > /tmp/shot.log 2>&1 \
+              || { grep -E "Error|Exception|Expected|Bad state|store_screenshots_test.dart:" /tmp/shot.log | head -10 | while IFS= read -r line; do echo "::error::$1 $line"; done; exit 1; }
+          }
+          for l in $FULL_LANGS; do shot $l /tmp/shots/$l ''; done
+          for l in $GUYING_LANGS; do shot $l /tmp/shots/$l guying; done
+          if [ -n "$EN_UI_LANGS" ]; then shot en /tmp/shots/en-ui ''; shot en /tmp/shots/en-ui guying; ls /tmp/shots/en-ui; fi
 
       - name: 取得內容分支（可寫）
         uses: actions/checkout@v5
@@ -162,29 +160,33 @@ jobs:
              'fr':('Apprendre avec les gravures Ming','Gravures originales du Duanyi Tianji, 1597'),
              'it':('Impara dalle xilografie Ming','Stampe originali del Duanyi Tianji, 1597'),
              'tr':('Ming gravürleriyle öğren','Duanyi Tianji’nin 1597 tarihli özgün baskıları'),
-             'pl':('Ucz się z drzeworytów Ming','Oryginalne odbitki z Duanyi Tianji, 1597')}
-          NEW={'de','fr','it','tr','pl'}
-          for l,(t1,t2) in T.items():
+             'pl':('Ucz się z drzeworytów Ming','Oryginalne odbitki z Duanyi Tianji, 1597'),
+             'nl':('Leer van Ming-houtsneden','Originele prenten uit de Duanyi Tianji, 1597'),
+             'sv':('Lär av träsnitt från Ming','Originaltryck ur Duanyi Tianji, 1597')}
+          import re
+          env=dict(re.findall(r"(\w+)='([^']*)'",open('/tmp/langs.env').read()))
+          FULL=env['FULL_LANGS'].split(); GUY=env['GUYING_LANGS'].split(); ENUI=env['EN_UI_LANGS'].split()
+          def load(l):
               d=f'_cw/store/screenshots-{l}'
-              spec=importlib.util.spec_from_file_location(f'mk_{l.replace("-","_")}',f'{d}/make.py')
+              spec=importlib.util.spec_from_file_location('mk',f'{d}/make.py')
               m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-              tmp=tempfile.mkdtemp(); m.HERE=tmp
-              raws=sorted(glob.glob(f'/tmp/shots/{l}/raw-0[1-8].png'))
-              if l in NEW and len(raws)==8:
-                  m.main(raws)
-                  for f in sorted(glob.glob(f'{tmp}/screenshot-0*.png')): shutil.copy(f,d)
-                  print('full',l)
-              spec=importlib.util.spec_from_file_location(f'mk2_{l.replace("-","_")}',f'{d}/make.py')
-              m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-              tmp=tempfile.mkdtemp(); m.HERE=tmp
-              m.ITEMS=[(t1,t2,'',100,2210)]
-              m.main([f'/tmp/shots/{l}/raw-09.png'])
-              shutil.copy(f'{tmp}/screenshot-01.png',f'{d}/screenshot-guying.png')
-              print('ok',l)
+              tmp=tempfile.mkdtemp(); m.HERE=tmp; return m,tmp,d
+          def full(l,src):
+              raws=sorted(glob.glob(f'{src}/raw-0[1-8].png')); assert len(raws)==8,(l,raws)
+              m,tmp,d=load(l); m.main(raws)
+              for f in sorted(glob.glob(f'{tmp}/screenshot-0*.png')): shutil.copy(f,d)
+              print('full',l)
+          def guying(l,src):
+              t1,t2=T[l]; m,tmp,d=load(l); m.ITEMS=[(t1,t2,'',100,2210)]
+              m.main([f'{src}/raw-09.png'])
+              shutil.copy(f'{tmp}/screenshot-01.png',f'{d}/screenshot-guying.png'); print('guying',l)
+          for l in FULL: full(l,f'/tmp/shots/{l}')
+          for l in GUY: guying(l,f'/tmp/shots/{l}')
+          for l in ENUI: full(l,'/tmp/shots/en-ui'); guying(l,'/tmp/shots/en-ui')
           PY
           cd _cw
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add store/screenshots-*/screenshot-*.png
-          git commit -m "商店截圖：古圖 16 語＋新 5 語完整截圖 [skip ci]" || exit 0
+          git commit -m "商店截圖：自動渲染 [skip ci]" || exit 0
           git push

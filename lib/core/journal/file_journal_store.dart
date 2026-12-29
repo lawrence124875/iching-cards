@@ -34,12 +34,30 @@ class FileJournalStore extends JournalStore {
         }
       }
     } catch (_) {
-      // 檔案毀損時不讓 App 壞掉；保留原檔不覆蓋，改從空清單開始。
+      // 檔案毀損或讀不到時不讓 App 壞掉，改從空清單開始；但原檔先另存一份（journal.json.bad-<時間>），
+      // 否則下一次存檔會把舊卦記整個蓋掉。另存失敗就鎖住寫入，寧可這次存不進去也不覆蓋原檔。
+      _readFailed = true;
+      try {
+        final f = await _file();
+        if (await f.exists()) {
+          await f.copy('${f.path}.bad-${DateTime.now().millisecondsSinceEpoch}');
+          _readFailed = false;
+        }
+      } catch (_) {}
+      if (_readFailed) {
+        try {
+          if (!await (await _file()).exists()) _readFailed = false; // 原本就沒有檔案：沒有東西要保護
+        } catch (_) {}
+      }
     }
     return _cache = list;
   }
 
+  /// 讀檔失敗且無法另存原檔時為 true：不寫入，以免覆蓋舊卦記。
+  bool _readFailed = false;
+
   Future<void> _persist() {
+    if (_readFailed) return Future.error(const FileSystemException('journal.json 讀取失敗，暫不覆寫'));
     final snapshot = [..._cache!];
     _writing = _writing.then((_) async {
       final f = await _file();

@@ -186,6 +186,7 @@
   "premiumTerms": "Abos verlängern sich automatisch. Du kannst jederzeit in Google Play unter Zahlungen & Abos kündigen; Premium bleibt bis zum Ende des laufenden Zeitraums erhalten.",
   "premiumThanks": "Dein Abo ist aktiv. Danke für deine Unterstützung!",
   "premiumPurchaseFailed": "Der Kauf wurde nicht abgeschlossen. Dir wurde nichts berechnet.",
+  "premiumPaymentPending": "Die Zahlung wird bearbeitet. Premium wird danach automatisch freigeschaltet – bitte nicht erneut kaufen.",
   "premiumRestoreNone": "Kein Abo zum Wiederherstellen gefunden.",
   "castLimitTitle": "Du hast die kostenlosen Würfe für heute genutzt",
   "castLimitBody": "Sieh dir eine kurze Werbung für einen weiteren Wurf an oder hol dir Premium für unbegrenzte Würfe ohne Werbung.",

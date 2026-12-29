@@ -31,9 +31,9 @@ class RevenueCatPremium implements PremiumService {
       await Purchases.configure(PurchasesConfiguration(_apiKey));
       final p = RevenueCatPremium._();
       Purchases.addCustomerInfoUpdateListener(p._apply);
-      // 啟動時查一次（有快取，離線也很快）；查不到就先當免費版，之後 listener 會更新
+      // 啟動時查一次（有快取，離線也很快）；最多等 3 秒（第一次開又沒網路時不卡啟動畫面），查不到就先當免費版，之後 listener 會更新
       try {
-        p._apply(await Purchases.getCustomerInfo().timeout(const Duration(seconds: 8)));
+        p._apply(await Purchases.getCustomerInfo().timeout(const Duration(seconds: 3)));
       } catch (_) {}
       return p;
     } catch (e) {
@@ -99,11 +99,14 @@ class RevenueCatPremium implements PremiumService {
     try {
       final result = await Purchases.purchasePackage(pkg);
       _apply(result.customerInfo);
-      return isPremium.value ? PurchaseOutcome.success : PurchaseOutcome.failed;
+      // 交易成功但權限還沒生效＝付款待處理（之後 listener 會在付款完成時解鎖）
+      return isPremium.value ? PurchaseOutcome.success : PurchaseOutcome.pending;
     } on PlatformException catch (e) {
-      return PurchasesErrorHelper.getErrorCode(e) == PurchasesErrorCode.purchaseCancelledError
-          ? PurchaseOutcome.cancelled
-          : PurchaseOutcome.failed;
+      return switch (PurchasesErrorHelper.getErrorCode(e)) {
+        PurchasesErrorCode.purchaseCancelledError => PurchaseOutcome.cancelled,
+        PurchasesErrorCode.paymentPendingError => PurchaseOutcome.pending,
+        _ => PurchaseOutcome.failed,
+      };
     } catch (_) {
       return PurchaseOutcome.failed;
     }

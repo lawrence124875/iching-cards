@@ -186,6 +186,7 @@
   "premiumTerms": "Gli abbonamenti si rinnovano automaticamente. Puoi annullare in qualsiasi momento su Google Play in Pagamenti e abbonamenti; mantieni Premium fino alla fine del periodo in corso.",
   "premiumThanks": "Sei abbonato. Grazie per il tuo sostegno!",
   "premiumPurchaseFailed": "L’acquisto non è stato completato. Non ti è stato addebitato nulla.",
+  "premiumPaymentPending": "Pagamento in elaborazione. L’abbonamento si attiverà automaticamente al termine; non acquistare di nuovo.",
   "premiumRestoreNone": "Nessun abbonamento da ripristinare.",
   "castLimitTitle": "Hai usato le estrazioni gratuite di oggi",
   "castLimitBody": "Guarda una breve pubblicità per un’estrazione in più, oppure passa a Premium per estrazioni illimitate e niente pubblicità.",

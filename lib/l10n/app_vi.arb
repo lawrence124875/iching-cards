@@ -186,6 +186,7 @@
   "premiumTerms": "Gói đăng ký tự động gia hạn. Bạn có thể hủy bất cứ lúc nào trong Google Play, mục “Thanh toán và gói thuê bao”; sau khi hủy, bạn vẫn là thành viên đến hết kỳ hiện tại.",
   "premiumThanks": "Đăng ký thành công. Cảm ơn bạn đã ủng hộ!",
   "premiumPurchaseFailed": "Giao dịch chưa hoàn tất. Bạn chưa bị trừ tiền.",
+  "premiumPaymentPending": "Đang xử lý thanh toán. Gói hội viên sẽ tự mở khi hoàn tất, vui lòng không mua lại.",
   "premiumRestoreNone": "Không tìm thấy gói đăng ký nào để khôi phục.",
   "castLimitTitle": "Bạn đã dùng hết lượt miễn phí hôm nay",
   "castLimitBody": "Xem một quảng cáo ngắn để gieo thêm một quẻ, hoặc trở thành thành viên để không giới hạn lượt và không có quảng cáo.",

@@ -25,6 +25,15 @@ void main() {
       expect(l.journalDays, 30);
     });
 
+    test('延後扣次數：只檢查不記錄時次數不變（銅錢、蓍草中途離開不扣）', () async {
+      final q = quota();
+      expect(await q.check(), CastAllowance.free);
+      expect(await q.nextIsDailyFree(), isTrue);
+      expect(await q.check(), CastAllowance.free); // 沒有 recordCast：仍可起卦
+      expect((await q.recordCast()).dailyFree, isTrue);
+      expect(await q.nextIsDailyFree(), isFalse);
+    });
+
     test('免費 1 次 → 需要獎勵 → 獎勵 1 次後用完', () async {
       final q = quota();
       expect(await q.check(), CastAllowance.free);

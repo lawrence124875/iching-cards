@@ -114,11 +114,10 @@ List<String> get kSansFallback => AppFonts.current.sansFallback;
 /// main() 開機時套用；AppBar 也用同一份，進出各頁不會閃動。
 /// 淺色模式改深色圖示。
 SystemUiOverlayStyle get qianSystemBars => SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
+      // 不設 statusBarColor／systemNavigationBarColor／DividerColor：這三個會呼叫 Android 15 已淘汰的
+      // Window.setStatusBarColor 等 API（Play vitals 提示）；透明由 MainActivity 的 enableEdgeToEdge() 處理。
       statusBarIconBrightness: QianColors.dark ? Brightness.light : Brightness.dark,
       statusBarBrightness: QianColors.dark ? Brightness.dark : Brightness.light,
-      systemNavigationBarColor: Colors.transparent,
-      systemNavigationBarDividerColor: Colors.transparent,
       systemNavigationBarIconBrightness: QianColors.dark ? Brightness.light : Brightness.dark,
       systemNavigationBarContrastEnforced: false,
     );

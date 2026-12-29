@@ -186,6 +186,7 @@
   "premiumTerms": "L’abonnement se renouvelle automatiquement. Résilie à tout moment dans Google Play, sous Paiements et abonnements ; tu gardes Premium jusqu’à la fin de la période en cours.",
   "premiumThanks": "Ton abonnement est actif. Merci pour ton soutien !",
   "premiumPurchaseFailed": "L’achat n’a pas abouti. Aucun montant n’a été débité.",
+  "premiumPaymentPending": "Paiement en cours de traitement. L’abonnement s’activera automatiquement une fois terminé ; n’achetez pas une seconde fois.",
   "premiumRestoreNone": "Aucun abonnement à restaurer.",
   "castLimitTitle": "Tu as utilisé tes tirages gratuits du jour",
   "castLimitBody": "Regarde une courte publicité pour un tirage de plus, ou passe à Premium pour des tirages illimités sans publicité.",

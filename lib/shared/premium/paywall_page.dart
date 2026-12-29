@@ -68,6 +68,8 @@ class _PaywallPageState extends State<PaywallPage> {
         Navigator.of(context).pop();
       case PurchaseOutcome.failed:
         _toast(l.premiumPurchaseFailed);
+      case PurchaseOutcome.pending:
+        _toast(l.premiumPaymentPending);
       case PurchaseOutcome.cancelled:
         break;
     }

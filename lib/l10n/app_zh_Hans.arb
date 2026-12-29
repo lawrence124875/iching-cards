@@ -186,6 +186,7 @@
   "premiumTerms": "订阅会自动续订，可随时在 Google Play 的“付款和订阅”中取消；取消后，会员资格保留到本期结束。",
   "premiumThanks": "订阅成功，谢谢支持！",
   "premiumPurchaseFailed": "购买没有完成，不会收取费用。",
+  "premiumPaymentPending": "付款处理中，完成后会自动解锁会员，请不要重复购买。",
   "premiumRestoreNone": "没有找到可以恢复的订阅。",
   "castLimitTitle": "今天的免费起卦已用完",
   "castLimitBody": "看一支短广告，可以再起一卦；或成为会员，不限次数、没有广告。",

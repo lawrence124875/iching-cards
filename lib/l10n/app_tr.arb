@@ -186,6 +186,7 @@
   "premiumTerms": "Abonelikler otomatik olarak yenilenir. İstediğin zaman Google Play'de Ödemeler ve abonelikler bölümünden iptal edebilirsin; Premium mevcut dönemin sonuna kadar sürer.",
   "premiumThanks": "Abone oldun. Desteğin için teşekkürler!",
   "premiumPurchaseFailed": "Satın alma tamamlanmadı. Senden ücret alınmadı.",
+  "premiumPaymentPending": "Ödeme işleniyor. Tamamlanınca üyelik otomatik açılır; lütfen tekrar satın alma.",
   "premiumRestoreNone": "Geri yüklenecek abonelik bulunamadı.",
   "castLimitTitle": "Bugünün ücretsiz açma hakkını kullandın",
   "castLimitBody": "Bir açma hakkı daha için kısa bir reklam izle ya da sınırsız açma ve reklamsız kullanım için Premium'a geç.",

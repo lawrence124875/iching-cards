@@ -12,24 +12,46 @@ import 'paywall_page.dart';
 
 /// 可以起卦（[ensureCanCast] 的結果）。
 class CastPass {
-  const CastPass({required this.interstitial});
+  const CastPass({required this.interstitial, Future<bool> Function()? commit}) : _commit = commit;
 
   /// 今天第一次免費起卦：顯示解讀前要先播插頁（[pauseBeforeReading]）。
+  /// [ensureCanCast] 用 `defer: true` 時一律為 false，改看 [commit] 的回傳值。
   final bool interstitial;
+
+  final Future<bool> Function()? _commit;
+
+  /// `defer: true` 時，起卦完成（要開解讀）才呼叫一次：這時才扣次數。回傳是否要先播插頁。
+  /// 沒有延後（或已記過）就直接回傳 [interstitial]。
+  Future<bool> commit() async {
+    final c = _commit;
+    return c == null ? interstitial : await c();
+  }
 }
 
 /// 起卦前呼叫（抽一卦翻牌、三枚銅錢第一擲）。可以起卦就回傳 [CastPass]，並已記一次；不行回傳 null。
+/// [defer]＝true（銅錢、蓍草這種要擲好幾次的）：先只檢查不扣次數，擲完要開解讀時呼叫 [CastPass.commit] 才扣，
+/// 中途離開不會浪費當天的免費次數（2026-12-29）。
 /// 免費版規則（HANDOFF §2.1）：每天 1 次，看獎勵廣告再 1 次（廣告失敗也給）；都用完直接開訂閱頁。
 /// 梅花易數傳自己的 [quota]（與一般起卦分開算）與 [type]（統計用，`meihua`）。
-Future<CastPass?> ensureCanCast(BuildContext context, {CastQuota? quota, String type = 'cast'}) async {
+Future<CastPass?> ensureCanCast(BuildContext context, {CastQuota? quota, String type = 'cast', bool defer = false}) async {
   final s = AppServices.of(context);
   final q = quota ?? s.quota;
   if (s.isPremium) {
+    if (defer) {
+      return CastPass(interstitial: false, commit: () async {
+        await _record(s, q, counted: false);
+        return false;
+      });
+    }
     await _record(s, q, counted: false);
     return const CastPass(interstitial: false);
   }
   final allowance = await q.check();
   if (allowance == CastAllowance.free) {
+    if (defer) {
+      if (await q.nextIsDailyFree()) s.ads.preloadInterstitial(); // 擲錢的時間拿來載入
+      return CastPass(interstitial: false, commit: () => _record(s, q));
+    }
     final dailyFree = await _record(s, q);
     if (dailyFree) s.ads.preloadInterstitial(); // 翻牌、擲錢的時間拿來載入
     return CastPass(interstitial: dailyFree);
@@ -58,8 +80,15 @@ Future<CastPass?> ensureCanCast(BuildContext context, {CastQuota? quota, String 
       }
       await q.grantReward();
       if (await q.check() != CastAllowance.free) return null;
+      // 獎勵換來的那一次不再播插頁
+      if (defer) {
+        return CastPass(interstitial: false, commit: () async {
+          await _record(s, q);
+          return false;
+        });
+      }
       await _record(s, q);
-      return const CastPass(interstitial: false); // 獎勵換來的那一次不再播插頁
+      return const CastPass(interstitial: false);
     case _Choice.subscribe:
       return _paywall(context, type);
     case null:

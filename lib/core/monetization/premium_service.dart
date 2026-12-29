@@ -23,7 +23,8 @@ abstract class PremiumService {
 
 enum PlanPeriod { monthly, yearly }
 
-enum PurchaseOutcome { success, cancelled, failed }
+/// [pending]：已送出但付款還沒完成（超商、現金等延後付款）；完成後商店會通知，App 自動解鎖。
+enum PurchaseOutcome { success, cancelled, failed, pending }
 
 /// 一個可購買的方案。[price] 是商店回傳、已在地化的價格字串（例：NT$90）。
 /// 價格一律用商店回傳的當地價格字串，不寫死幣別（HANDOFF §2.1）。

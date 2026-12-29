@@ -194,8 +194,6 @@ void main() {
     await _settle(tester, frames: 40);
     await _scrollTo(tester, find.text(en.guyingSection), top: 8);
     await shot(5);
-    debugPrint('DBG vertical=${find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).evaluate().length} '
-        'all=${find.byType(Scrollable).evaluate().length}');
     await _scrollTo(tester, find.text(en.relationsTitle), top: 8);
     await shot(4);
 

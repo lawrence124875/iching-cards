@@ -40,9 +40,13 @@ import 'package:iching_cards/core/reminders/reminder_service.dart';
 import 'package:iching_cards/core/soundscape/session_renderer.dart';
 import 'package:iching_cards/core/soundscape/soundscape_files.dart';
 import 'package:iching_cards/features/breath/breath_page.dart';
-import 'package:iching_cards/features/journal/journal_entry_page.dart';
+import 'package:iching_cards/core/content/cross_content.dart';
+import 'package:iching_cards/core/topics/question_topic.dart';
+import 'package:iching_cards/features/journal/year_review_page.dart';
+import 'package:iching_cards/shared/widgets/question_dialog.dart' show topicName;
 import 'package:iching_cards/l10n/l10n.dart';
 import 'package:iching_cards/reading/detail_page.dart';
+import 'package:iching_cards/reading/reading_page.dart';
 
 /// Redmi 實機（2026-10-04 繁中截圖用的那支）：1080×2400、密度 2.625。
 /// 上 100 px 狀態列、下 190 px 三鍵導覽列，與 make.py 的裁切 (100, 2210) 對齊。
@@ -79,6 +83,9 @@ void main() {
 
     debugDisableShadows = false; // flutter_test 預設關掉陰影；實機有（測試結束前要改回，見最後）
     final journal = MemoryJournalStore();
+    for (final e in _yearEntries()) {
+      await journal.save(e);
+    }
     await journal.save(_sampleEntry(langCode));
     final playback = _SilentPlayback();
     final services = Services(
@@ -107,9 +114,11 @@ void main() {
     // 資產清單與內容先在真實非同步中讀好（快取在內容來源裡），畫面一建好就有圖與解讀
     await tester.runAsync(() async {
       await services.content.cardArt(15);
-      for (final n in const [15, 46, 51]) {
+      for (final n in const [15, 46, 51, 40, 10, 16]) {
         await services.content.hexagram(n);
       }
+      await topicSource.load(L10n.language.contentFolder);
+      await crossSource.trendTable();
     });
 
     final boundary = GlobalKey();
@@ -136,24 +145,15 @@ void main() {
     NavigatorState nav() => tester.state<NavigatorState>(find.byType(Navigator).first);
     final en = lookupAppLocalizations(lang.locale);
 
-    // SCREENSHOT_ONLY=guying：只出古圖那一張（raw-09.png）：卦頁（謙）捲到古圖區塊。
-    if (Platform.environment['SCREENSHOT_ONLY'] == 'guying') {
-      // 截圖只看畫面；ListTile 墨水提示是 debug 斷言，不影響輸出
-      final prevOnError = FlutterError.onError;
-      FlutterError.onError = (d) {
-        if (d.exceptionAsString().contains('ink splashes may be invisible')) return;
-        prevOnError?.call(d);
-      };
-      unawaited(nav().push(MaterialPageRoute<void>(builder: (_) => const DetailPage(number: 15))));
-      await _settle(tester, frames: 40);
-      await _scrollTo(tester, find.text(en.guyingSection), top: 8);
-      await shot(9);
-      nav().popUntil((r) => r.isFirst);
-      await _settle(tester, frames: 3);
-      debugDisableShadows = true;
-      FlutterError.onError = prevOnError;
-      return;
-    }
+    // 2026-12-29 起 8 張：1 牌面（已設問題＋問事主題）2 解讀頁上半 3 問事主題段落 4 卦與卦的關係
+    // 5 古圖 6 年度回顧 7 呼吸音景 8 首頁。順序同 iching-content store/screenshots-<語言>/make.py 的 ITEMS。
+    // 截圖只看畫面；ListTile 墨水提示是 debug 斷言，不影響輸出
+    final prevOnError = FlutterError.onError;
+    FlutterError.onError = (d) {
+      final msg = d.exceptionAsString();
+      if (msg.contains('ink splashes may be invisible')) return;
+      prevOnError?.call(d);
+    };
 
     // 8 首頁（最後輸出，但先截：之後都從首頁進入）
     await shot(8);
@@ -165,35 +165,46 @@ void main() {
     await _settle(tester, frames: 120);
     await shot(1);
 
-    // 2–3 解讀頁：「View Reading」→ 依序捲到各段落
+    // 2 解讀頁上半；3 問事主題「就此事而言」段落。
+    // 用同一卦重開解讀頁，帶入想問的事與主題「工作」（測試裡操作對話框與底部選單不穩，結果與實機點選相同）
     await tester.tap(find.widgetWithText(FilledButton, en.viewReading));
     await _settle(tester);
+    final cast = tester.widget<ReadingPage>(find.byType(ReadingPage)).cast;
+    nav().pop();
+    await _settle(tester);
+    unawaited(nav().push(MaterialPageRoute<void>(
+      builder: (_) => ReadingPage(
+        cast: cast,
+        readingIndex: 0,
+        question: _sampleText[langCode]?.$1 ?? _sampleText['en']!.$1,
+        topic: QuestionTopic.career,
+      ),
+    )));
+    await _settle(tester, frames: 40);
     final reading = (await services.content.hexagram(15))!.readings[0];
     await _scrollTo(tester, find.text(reading.title), top: 8);
     await shot(2);
-    await _scrollTo(tester, find.text(en.sectionEastWest), top: 8);
+    await _scrollTo(tester, find.text(en.sectionTopic(topicName(en, QuestionTopic.career))), top: 8);
     await shot(3);
-    // 4 分享卦象卡片：解讀頁右上角分享鈕 → 預覽（2026-10-09 取代「今日小行動」）
-    await tester.tap(find.byTooltip(en.shareReading));
-    await _settle(tester);
-    await shot(4);
-    Navigator.of(tester.element(find.byType(AlertDialog))).pop();
-    await _settle(tester);
 
-    // 5 三枚銅錢：回首頁 →「Cast with Three Coins」→ 擲六次
+    // 4 卦頁（謙）卦與卦的關係；5 同頁古圖區塊
     nav().popUntil((r) => r.isFirst);
     await _settle(tester);
-    await tester.tap(find.text(en.featureDraw)); // 0.8.0：銅錢在抽一卦頁「其他起卦方式」
-    await _settle(tester);
-    await tester.tap(find.text(en.featureCoins).first); // pl 的 featureCoins 與 methodCoins 同字
-    await _settle(tester);
-    for (var i = 1; i <= 6; i++) {
-      await tester.tap(find.widgetWithText(FilledButton, en.coinsToss(i)));
-      await _settle(tester, frames: 4);
-    }
+    unawaited(nav().push(MaterialPageRoute<void>(builder: (_) => const DetailPage(number: 15))));
+    await _settle(tester, frames: 40);
+    await _scrollTo(tester, find.text(en.guyingSection), top: 8);
     await shot(5);
+    await _scrollTo(tester, find.text(en.relationsTitle), top: 8);
+    await shot(4);
 
-    // 6 呼吸音景播放中（謙卦，3 分鐘；播放位置停在第 7 次吸氣的中段）
+    // 6 年度回顧（卦記範例＋一年份的紀錄）
+    nav().popUntil((r) => r.isFirst);
+    await _settle(tester);
+    unawaited(nav().push(MaterialPageRoute<void>(builder: (_) => const YearReviewPage())));
+    await _settle(tester, frames: 40);
+    await shot(6);
+
+    // 7 呼吸音景播放中（謙卦，3 分鐘；播放位置停在第 7 次吸氣的中段）
     nav().popUntil((r) => r.isFirst);
     final qian = HexagramTable.byNumber(15);
     unawaited(nav().push(MaterialPageRoute<void>(
@@ -203,21 +214,12 @@ void main() {
       ),
     )));
     await _settle(tester);
-    await shot(6);
-
-    // 7 卦記單筆頁：首頁「Journal」→ 點那一筆 → 捲到 Looking Back
-    nav().popUntil((r) => r.isFirst);
-    await _settle(tester);
-    await tester.tap(find.text(en.featureJournal));
-    await _settle(tester);
-    await tester.tap(find.byType(ListTile).first);
-    await _settle(tester);
-    expect(find.byType(JournalEntryPage), findsOneWidget);
     await shot(7);
 
     nav().popUntil((r) => r.isFirst); // 關掉呼吸頁的 Ticker 等
     await _settle(tester, frames: 3);
     debugDisableShadows = true;
+    FlutterError.onError = prevOnError;
   });
 }
 
@@ -288,7 +290,9 @@ Future<void> _settle(WidgetTester tester, {int frames = 20}) async {
 
 /// 把 [target] 捲到畫面頂端（AppBar 下方 [top] 邏輯像素）。
 Future<void> _scrollTo(WidgetTester tester, Finder target, {double top = 0}) async {
-  await tester.scrollUntilVisible(target, 400, scrollable: find.byType(Scrollable).last);
+  // 只找直向的捲動區（卦頁有橫向捲動的元件）
+  final vertical = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+  await tester.scrollUntilVisible(target, 400, scrollable: vertical.last, maxScrolls: 80);
   await _settle(tester, frames: 3);
   target = target.first; // 部分語言（pl）同一段文字出現兩次
   final scrollable = Scrollable.of(tester.element(target));
@@ -369,6 +373,41 @@ const _sampleText = {
     'Akhirnya aku menerimanya, tetapi mulai dari hal yang kecil. Dua minggu pertama aku melangkah pelan dan tanpa banyak bicara, seperti benih di bawah tanah. Ketika melihat garis berubah mengarah ke Kerendahan Hati, aku mengingatkan diriku untuk tidak terburu-buru mencari pengakuan.',
   ),
 };
+
+/// 年度回顧用：今年每個月幾則紀錄（到這個月為止），謙卦最常出現；部分附回顧。
+List<JournalEntry> _yearEntries() {
+  final now = DateTime.now();
+  const perMonth = [2, 3, 2, 4, 3, 2, 5, 3, 4, 6, 4, 5];
+  // 由初爻往上；7 少陽、8 少陰、9 老陽、6 老陰
+  const casts = [
+    [8, 8, 7, 8, 8, 8], // 15 謙
+    [7, 7, 7, 8, 8, 8], // 11 泰
+    [8, 7, 8, 8, 8, 8], // 7 師
+    [8, 8, 7, 8, 8, 8], // 15 謙
+    [7, 8, 8, 8, 7, 8], // 3 屯
+    [7, 7, 8, 7, 7, 7], // 10 履
+    [8, 8, 9, 8, 8, 8], // 15 謙（九三變）
+    [8, 8, 8, 7, 8, 8], // 16 豫
+  ];
+  final out = <JournalEntry>[];
+  var k = 0;
+  for (var m = 1; m <= now.month; m++) {
+    for (var i = 0; i < perMonth[m - 1]; i++) {
+      final day = 2 + i * 5;
+      final at = DateTime(now.year, m, day > 27 ? 27 : day, 8 + i, 30);
+      if (!at.isBefore(now.subtract(const Duration(days: 13)))) continue; // 範例那則是最新的
+      out.add(JournalEntry(
+        id: 'y$k',
+        createdAt: at,
+        methodId: k.isEven ? 'draw' : 'coins',
+        lineValues: casts[k % casts.length],
+        readingIndex: 0,
+      ));
+      k++;
+    }
+  }
+  return out;
+}
 
 JournalEntry _sampleEntry(String lang) {
   final now = DateTime.now();

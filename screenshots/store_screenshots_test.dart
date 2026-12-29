@@ -43,9 +43,10 @@ import 'package:iching_cards/features/breath/breath_page.dart';
 import 'package:iching_cards/core/content/cross_content.dart';
 import 'package:iching_cards/core/topics/question_topic.dart';
 import 'package:iching_cards/features/journal/year_review_page.dart';
-import 'package:iching_cards/shared/widgets/question_dialog.dart';
+import 'package:iching_cards/shared/widgets/question_dialog.dart' show topicName;
 import 'package:iching_cards/l10n/l10n.dart';
 import 'package:iching_cards/reading/detail_page.dart';
+import 'package:iching_cards/reading/reading_page.dart';
 
 /// Redmi 實機（2026-10-04 繁中截圖用的那支）：1080×2400、密度 2.625。
 /// 上 100 px 狀態列、下 190 px 三鍵導覽列，與 make.py 的裁切 (100, 2210) 對齊。
@@ -157,27 +158,32 @@ void main() {
     // 8 首頁（最後輸出，但先截：之後都從首頁進入）
     await shot(8);
 
-    // 1 抽一卦：首頁「Draw a Card」→ 選主題「工作」（想問的事對話框在測試裡關閉時會斷言，不填）→ 點「翻牌」→ 牌面
+    // 1 抽一卦：首頁「Draw a Card」→ 點「翻牌」→ 牌面
     await tester.tap(find.text(en.featureDraw));
     await _settle(tester);
-    await tester.tap(find.byType(TopicPrompt));
-    await _settle(tester);
-    await tester.tap(find.widgetWithText(ChoiceChip, topicName(en, QuestionTopic.career)));
-    await _settle(tester);
-    debugPrint('DBG chip=${find.widgetWithText(ChoiceChip, topicName(en, QuestionTopic.career)).evaluate().length} '
-        'label=${find.text(topicName(en, QuestionTopic.career)).evaluate().length}');
     await tester.tap(find.widgetWithText(FilledButton, en.drawFlip));
     await _settle(tester, frames: 120);
     await shot(1);
 
-    // 2 解讀頁上半；3 問事主題「就此事而言」段落
+    // 2 解讀頁上半；3 問事主題「就此事而言」段落。
+    // 用同一卦重開解讀頁，帶入想問的事與主題「工作」（測試裡操作對話框與底部選單不穩，結果與實機點選相同）
     await tester.tap(find.widgetWithText(FilledButton, en.viewReading));
     await _settle(tester);
+    final cast = tester.widget<ReadingPage>(find.byType(ReadingPage)).cast;
+    nav().pop();
+    await _settle(tester);
+    unawaited(nav().push(MaterialPageRoute<void>(
+      builder: (_) => ReadingPage(
+        cast: cast,
+        readingIndex: 0,
+        question: _sampleText[langCode]?.$1 ?? _sampleText['en']!.$1,
+        topic: QuestionTopic.career,
+      ),
+    )));
+    await _settle(tester, frames: 40);
     final reading = (await services.content.hexagram(15))!.readings[0];
     await _scrollTo(tester, find.text(reading.title), top: 8);
     await shot(2);
-    debugPrint('DBG topicSrc=${(await tester.runAsync(() => topicSource.load(L10n.language.contentFolder))) != null} '
-        'forYou=${find.text(en.sectionForYou).evaluate().length}');
     await _scrollTo(tester, find.text(en.sectionTopic(topicName(en, QuestionTopic.career))), top: 8);
     await shot(3);
 

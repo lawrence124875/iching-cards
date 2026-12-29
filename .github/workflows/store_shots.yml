@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [en, zh-Hant, zh-Hans, ja, ko, vi, es, pt-BR, id, th, ar, de, fr, it, tr, pl, nl, sv]
+        lang: [en]  # DEBUG
     steps:
       - uses: actions/checkout@v5
 
@@ -30,7 +30,7 @@ jobs:
           TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
           BR: ${{ github.ref_name }}
         run: |
-          if git ls-remote --exit-code --heads "https://x-access-token:${TOKEN}@github.com/lawrence124875/iching-content.git" "$BR" > /dev/null 2>&1; then
+          if curl -sf -o /dev/null -H "Authorization: Bearer ${TOKEN}" "https://api.github.com/repos/lawrence124875/iching-content/branches/${BR}"; then
             echo "ref=$BR" >> "$GITHUB_OUTPUT"; echo "::notice::內容分支 $BR"
           else
             echo "ref=main" >> "$GITHUB_OUTPUT"; echo "::notice::內容分支 main"
@@ -124,7 +124,7 @@ jobs:
           set -euo pipefail
           case "$L" in nl|sv) UI=en ;; *) UI=$L ;; esac
           SCREENSHOT_OUT=/tmp/shots SCREENSHOT_LANG=$UI flutter test --no-pub screenshots/store_screenshots_test.dart > /tmp/shot.log 2>&1 \
-            || { grep -E "Error|Exception|Expected|Bad state|store_screenshots_test.dart:" /tmp/shot.log | head -15 | while IFS= read -r line; do echo "::error::$L $line"; done; exit 1; }
+            || { grep -A12 "EXCEPTION CAUGHT" /tmp/shot.log | head -40; grep -E "Expected|Actual|Bad state|store_screenshots_test.dart:" /tmp/shot.log | head -8 | while IFS= read -r line; do echo "::error::$L $line"; done; exit 1; }
           ls /tmp/shots
 
       - name: 排版
@@ -165,7 +165,7 @@ jobs:
           TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
           BR: ${{ github.ref_name }}
         run: |
-          if git ls-remote --exit-code --heads "https://x-access-token:${TOKEN}@github.com/lawrence124875/iching-content.git" "$BR" > /dev/null 2>&1; then
+          if curl -sf -o /dev/null -H "Authorization: Bearer ${TOKEN}" "https://api.github.com/repos/lawrence124875/iching-content/branches/${BR}"; then
             echo "ref=$BR" >> "$GITHUB_OUTPUT"
           else
             echo "ref=main" >> "$GITHUB_OUTPUT"

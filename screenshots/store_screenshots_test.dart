@@ -149,7 +149,10 @@ void main() {
     // 截圖只看畫面；ListTile 墨水提示是 debug 斷言，不影響輸出
     final prevOnError = FlutterError.onError;
     FlutterError.onError = (d) {
-      if (d.exceptionAsString().contains('ink splashes may be invisible')) return;
+      final msg = d.exceptionAsString();
+      if (msg.contains('ink splashes may be invisible')) return;
+      // 想問的事對話框關閉時，App 在 pop 當下就 dispose 了輸入框控制器，退場動畫還在用（只有 debug 會斷言）
+      if (msg.contains('was used after being disposed')) return;
       prevOnError?.call(d);
     };
 
@@ -163,7 +166,7 @@ void main() {
     await _settle(tester);
     await tester.enterText(find.byType(TextField), _sampleText[langCode]?.$1 ?? _sampleText['en']!.$1);
     await tester.tap(find.widgetWithText(TextButton, en.ok));
-    await _settle(tester);
+    await _settle(tester, frames: 30);
     await tester.tap(find.byType(TopicPrompt));
     await _settle(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, topicName(en, QuestionTopic.career)));

@@ -5,6 +5,7 @@ import '../app/theme.dart';
 import '../core/content/hexagram_content.dart';
 import '../core/iching/hexagram_table.dart';
 import '../features/guying/guying_section.dart';
+import '../features/relations/relations_section.dart';
 import '../l10n/l10n.dart';
 import '../shared/widgets/adaptive_layout.dart';
 import '../shared/widgets/hexagram_glyph.dart';
@@ -78,6 +79,7 @@ class _DetailPageState extends State<DetailPage> {
                       original: c.original?.line(line.position),
                       highlighted: widget.highlight.contains(line.position)),
               ],
+              RelationsSection(number: info.number),
             ],
           );
         },

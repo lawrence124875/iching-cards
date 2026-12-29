@@ -14,6 +14,7 @@ import '../../shared/widgets/card_face.dart';
 import '../../shared/widgets/flip_card.dart';
 import '../../shared/premium/ad_banner.dart';
 import '../../shared/premium/cast_gate.dart';
+import '../../core/topics/question_topic.dart';
 import '../../shared/widgets/question_dialog.dart';
 
 /// 簡單抽卡：靜心 → 點牌翻開 → 看解讀。
@@ -28,6 +29,7 @@ class _DrawPageState extends State<DrawPage> {
   static const _method = SimpleDraw();
   CastResult? _cast;
   String _question = '';
+  QuestionTopic? _topic;
 
   bool _checking = false;
 
@@ -51,7 +53,7 @@ class _DrawPageState extends State<DrawPage> {
       if (!mounted) return;
     }
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ReadingPage(cast: cast, question: _question)),
+      MaterialPageRoute<void>(builder: (_) => ReadingPage(cast: cast, question: _question, topic: _topic)),
     );
   }
 
@@ -76,6 +78,7 @@ class _DrawPageState extends State<DrawPage> {
         QuestionPrompt(question: _question, onChanged: (q) => setState(() => _question = q))
       else if (_question.isNotEmpty)
         QuestionPrompt(question: _question, onChanged: (_) {}, enabled: false),
+      TopicPrompt(topic: _topic, onChanged: (t) => setState(() => _topic = t), enabled: cast == null),
     ];
     final card = Center(
       child: AspectRatio(

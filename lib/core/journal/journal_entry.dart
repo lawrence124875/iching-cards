@@ -94,6 +94,7 @@ class JournalEntry {
     this.eastern,
     this.daily = false,
     this.starred = false,
+    this.topic,
   })  : lineValues = List.unmodifiable(lineValues),
         followUps = List.unmodifiable(followUps);
 
@@ -106,6 +107,7 @@ class JournalEntry {
     CrossRecord? cross,
     EasternRecord? eastern,
     bool daily = false,
+    String? topic,
   }) =>
       JournalEntry(
         id: now.microsecondsSinceEpoch.toRadixString(36),
@@ -118,6 +120,7 @@ class JournalEntry {
         cross: cross,
         eastern: eastern,
         daily: daily,
+        topic: topic,
       );
 
   /// 命理卡片（紫微年度卡、八字本月卡）：沒有六爻。
@@ -147,6 +150,9 @@ class JournalEntry {
 
   /// 使用者收藏。
   final bool starred;
+
+  /// 問事主題鍵（QuestionTopic.name）；沒選為 null。
+  final String? topic;
 
   /// 卦記篩選分類：`daily`、`meihua`、`cross`、`eastern`、`iching`（抽一卦、銅錢、蓍草）。
   String get category {
@@ -198,6 +204,7 @@ class JournalEntry {
         eastern: eastern,
         daily: daily,
         starred: starred ?? this.starred,
+        topic: topic,
       );
 
   Map<String, dynamic> toJson() => {
@@ -213,6 +220,7 @@ class JournalEntry {
         if (eastern != null) 'eastern': eastern!.toJson(),
         if (daily) 'daily': true,
         if (starred) 'starred': true,
+        if (topic != null) 'topic': topic,
       };
 
   /// 寬鬆解析：欄位缺漏給預設值，六爻不合法時回傳 null（略過該筆）。
@@ -240,6 +248,7 @@ class JournalEntry {
       eastern: eastern,
       daily: j['daily'] == true,
       starred: j['starred'] == true,
+      topic: j['topic'] is String ? j['topic'] as String : null,
     );
   }
 }

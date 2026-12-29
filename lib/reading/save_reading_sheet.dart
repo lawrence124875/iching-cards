@@ -22,13 +22,14 @@ Future<JournalEntry?> showSaveReadingSheet(
   CrossRecord? cross,
   EasternRecord? eastern,
   bool daily = false,
+  String? topic,
 }) async {
   if (!await journalHasRoom(context) || !context.mounted) return null;
   return showModalBottomSheet<JournalEntry>(
     context: context,
     isScrollControlled: true,
     backgroundColor: QianColors.inkCard,
-    builder: (_) => _SaveSheet(cast: cast, question: question, readingIndex: readingIndex, cross: cross, eastern: eastern, daily: daily),
+    builder: (_) => _SaveSheet(cast: cast, question: question, readingIndex: readingIndex, cross: cross, eastern: eastern, daily: daily, topic: topic),
   );
 }
 
@@ -95,7 +96,7 @@ Future<JournalEntry?> showSaveCardSheet(
 }
 
 class _SaveSheet extends StatefulWidget {
-  const _SaveSheet({required this.cast, required this.question, required this.readingIndex, this.cross, this.eastern, this.cardMethod, this.daily = false});
+  const _SaveSheet({required this.cast, required this.question, required this.readingIndex, this.cross, this.eastern, this.cardMethod, this.daily = false, this.topic});
 
   /// 今日一卦。
   final bool daily;
@@ -108,6 +109,9 @@ class _SaveSheet extends StatefulWidget {
   final int? readingIndex;
   final CrossRecord? cross;
   final EasternRecord? eastern;
+
+  /// 問事主題鍵（QuestionTopic.name）。
+  final String? topic;
 
   /// 命理卡片（紫微、八字）不設回顧提醒（通知內文以卦名為主）。
   bool get isCard => cardMethod != null;
@@ -153,6 +157,7 @@ class _SaveSheetState extends State<_SaveSheet> {
       cross: widget.cross,
       eastern: widget.eastern,
       daily: widget.daily,
+      topic: widget.topic,
     );
     await store.save(entry);
     var reminderOk = true;

@@ -8,6 +8,11 @@ import '../core/events/event_bus.dart';
 import '../core/iching/cast_result.dart';
 import '../core/iching/focus_rule.dart';
 import '../core/iching/hexagram_table.dart';
+import '../core/content/cross_content.dart';
+import '../core/cross/cross_reading.dart';
+import '../core/topics/question_topic.dart';
+import '../shared/premium/paywall_page.dart';
+import '../shared/widgets/question_dialog.dart';
 import '../features/cross/cross_feature.dart';
 import '../features/meihua/meihua_feature.dart';
 import '../features/share/share.dart';
@@ -31,6 +36,7 @@ class ReadingPage extends StatefulWidget {
     this.readingIndex,
     this.review = false,
     this.daily = false,
+    this.topic,
   });
 
   final CastResult cast;
@@ -40,6 +46,9 @@ class ReadingPage extends StatefulWidget {
 
   /// 從「今日一卦」打開：存卦記時標為今日一卦。
   final bool daily;
+
+  /// 問事主題（選填）：有選時多一段「就此事而言」。
+  final QuestionTopic? topic;
 
   @override
   State<ReadingPage> createState() => _ReadingPageState();
@@ -138,6 +147,7 @@ class _ReadingPageState extends State<ReadingPage> {
                 GuyingSection(number: primary.number),
                 Section(title: l.sectionSource, child: Text(reading.source)),
                 Section(title: l.sectionForYou, child: Text(reading.forYou)),
+                if (widget.topic != null) _TopicSection(topic: widget.topic!, cast: cast),
                 if (pc?.eastWest != null) _EastWest(ew: pc!.eastWest!),
                 Section(title: l.sectionAction, child: Text(reading.action)),
                 Section(title: l.sectionQuestion, child: Text(reading.question)),
@@ -246,6 +256,7 @@ class _ReadingPageState extends State<ReadingPage> {
       question: widget.question,
       readingIndex: index,
       daily: widget.daily,
+      topic: widget.topic?.name,
     );
     if (entry == null) return;
     _services.events.emit(JournalSaved(hasReminder: entry.reminderAt != null));
@@ -412,6 +423,70 @@ class _EastWest extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// 「就此事而言」（問事主題）：趨勢沿用易經吉凶表；免費版只看第一句，具體建議要會員（HANDOFF §2）。
+class _TopicSection extends StatefulWidget {
+  const _TopicSection({required this.topic, required this.cast});
+
+  final QuestionTopic topic;
+  final CastResult cast;
+
+  @override
+  State<_TopicSection> createState() => _TopicSectionState();
+}
+
+class _TopicSectionState extends State<_TopicSection> {
+  late final Services _s = AppServices.of(context);
+  late final Future<(TopicContent?, IchingTrendTable)> _data = () async {
+    final c = await topicSource.load(L10n.language.contentFolder);
+    return (c, await crossSource.trendTable());
+  }();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    return FutureBuilder<(TopicContent?, IchingTrendTable)>(
+      future: _data,
+      builder: (context, snap) {
+        final c = snap.data?.$1;
+        if (c == null) return const SizedBox.shrink();
+        final level = topicLevel(widget.cast, _s.focusRule, snap.data!.$2);
+        final topic = widget.topic;
+        final premium = _s.isPremium;
+        final disclaimer = c.disclaimer(topic);
+        return Section(
+          title: l.sectionTopic(topicName(l, topic)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(c.lead(topic, level), style: t.bodyLarge),
+              const SizedBox(height: 8),
+              if (premium)
+                Text(c.advice(topic, level))
+              else ...[
+                Text(l.topicLockedNote, style: t.bodySmall),
+                const SizedBox(height: 4),
+                TextButton.icon(
+                  onPressed: () async {
+                    await openPaywall(context, source: 'topic');
+                    if (mounted) setState(() {});
+                  },
+                  icon: const Icon(Icons.lock_outline, size: 18),
+                  label: Text(l.topicUnlock),
+                ),
+              ],
+              if (disclaimer.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(disclaimer, style: t.bodySmall),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

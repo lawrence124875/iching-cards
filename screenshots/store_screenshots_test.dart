@@ -192,10 +192,12 @@ void main() {
     await _settle(tester);
     unawaited(nav().push(MaterialPageRoute<void>(builder: (_) => const DetailPage(number: 15))));
     await _settle(tester, frames: 40);
-    await _scrollTo(tester, find.text(en.relationsTitle), top: 8);
-    await shot(4);
     await _scrollTo(tester, find.text(en.guyingSection), top: 8);
     await shot(5);
+    debugPrint('DBG vertical=${find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).evaluate().length} '
+        'all=${find.byType(Scrollable).evaluate().length}');
+    await _scrollTo(tester, find.text(en.relationsTitle), top: 8);
+    await shot(4);
 
     // 6 年度回顧（卦記範例＋一年份的紀錄）
     nav().popUntil((r) => r.isFirst);
@@ -290,7 +292,9 @@ Future<void> _settle(WidgetTester tester, {int frames = 20}) async {
 
 /// 把 [target] 捲到畫面頂端（AppBar 下方 [top] 邏輯像素）。
 Future<void> _scrollTo(WidgetTester tester, Finder target, {double top = 0}) async {
-  await tester.scrollUntilVisible(target, 400, scrollable: find.byType(Scrollable).last);
+  // 只找直向的捲動區（卦頁有橫向捲動的元件）
+  final vertical = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+  await tester.scrollUntilVisible(target, 400, scrollable: vertical.last, maxScrolls: 80);
   await _settle(tester, frames: 3);
   target = target.first; // 部分語言（pl）同一段文字出現兩次
   final scrollable = Scrollable.of(tester.element(target));

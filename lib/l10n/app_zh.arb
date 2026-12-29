@@ -1088,6 +1088,43 @@
       }
     }
   },
+  "yearReview": "年度回顧",
+  "yearReviewEntry": "看這一年最常遇到的卦與各月紀錄",
+  "yearReviewTitle": "{year} 年度回顧",
+  "@yearReviewTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearReviewBusiest": "{month}起卦最多",
+  "@yearReviewBusiest": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "yearReviewHex": "年度之卦",
+  "yearReviewMonths": "各月卦數",
+  "yearReviewNotes": "你寫下的回顧",
+  "yearReviewEmpty": "這一年還沒有卦記。起卦後存進卦記，就能在這裡回顧一整年。",
+  "yearReviewFew": "紀錄還不多，回顧會隨著卦記累積更完整。",
+  "yearReviewLockedTitle": "完整年度回顧",
+  "yearReviewLockedBody": "會員可以看全年的卦記，加上各月卦數、最常出現的五個卦和你寫下的回顧。",
+  "yearReviewUnlock": "成為會員看完整回顧",
+  "yearReviewShareText": "我的 {year} 易經年度回顧\n用「謙卦」抽一張易經卦卡：{url}",
+  "@yearReviewShareText": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
   "crossFreeTrialNote": "這是免費的完整體驗，下次起免費版只顯示標題。",
   "otherAppsTitle": "LC Lab 其他 App",
   "otherAppTarotName": "光穗塔羅",

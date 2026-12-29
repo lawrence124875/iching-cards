@@ -27,4 +27,4 @@ python3 ../iching-content/store/screenshots-en/make.py /tmp/shots/raw-*.png
 改了畫面、內容或順序：改 `store_screenshots_test.dart`（順序與 make.py 的 ITEMS 一致），重跑 2、3。
 其他語言：加 `SCREENSHOT_LANG=<語言代碼>`（zh-Hant、zh-Hans、ja…），排版用 iching-content
 `store/screenshots-<語言>/make.py`（標題文字與字型在裡面）。卦記範例的想問的事與回顧文字在測試的 `_sampleText`，新語言要加一份。
-已做：en、zh-Hans、ja、ko、vi、es、pt-BR、id、th、ar、zh-Hant 全部 11 語（2026-10-09 重渲染：第 4 張改為分享卦象卡片，繁中也改用渲染畫面）。
+2026-12-29 起 8 張：牌面、解讀頁、問事主題、卦與卦的關係、古圖、年度回顧、呼吸音景、首頁；CI 用 store_shots.yml 每語一個工作並行渲染 18 語（nl、sv 用英文介面）。

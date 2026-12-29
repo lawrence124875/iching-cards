@@ -1,7 +1,8 @@
-name: Store screenshot (guying)
+name: Store screenshots
 
-# 商店截圖「古圖」那一張：11 語渲染卦頁古圖區塊（screenshots/store_screenshots_test.dart，SCREENSHOT_ONLY=guying），
-# 用 iching-content store/screenshots-<語言>/make.py 的排版，輸出 screenshot-guying.png 推到 iching-content 同名分支。
+# 商店截圖：每個語言一個工作並行渲染 8 張（screenshots/store_screenshots_test.dart），
+# 用 iching-content store/screenshots-<語言>/make.py 排版，最後一起推到 iching-content 同名分支。
+# 要做哪些語言：改下面 matrix.lang。nl、sv（App 沒有此語言、只翻商店）用英文介面畫面＋該語標語。
 on:
   push:
     branches: ['claude/**']
@@ -16,6 +17,10 @@ concurrency:
 jobs:
   shots:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, zh-Hant, zh-Hans, ja, ko, vi, es, pt-BR, id, th, ar, de, fr, it, tr, pl, nl, sv]
     steps:
       - uses: actions/checkout@v5
 
@@ -60,6 +65,7 @@ jobs:
             cross
             eastern
             guying
+            store
 
       - uses: subosito/flutter-action@v2
         with:
@@ -111,24 +117,59 @@ jobs:
       - name: 安裝套件
         run: flutter pub get
 
-      # 本次要做哪些語言（改這三行即可）：
-      #   FULL_LANGS：用該語言介面渲染完整 8 張；GUYING_LANGS：只重做古圖那張；
-      #   EN_UI_LANGS：App 沒有此語言、只翻商店（2026-12-21 nl sv）→ 用英文介面畫面＋該語標語。
       - name: 渲染
         env:
-          FULL_LANGS: ''
-          GUYING_LANGS: ''
-          EN_UI_LANGS: 'nl sv'
+          L: ${{ matrix.lang }}
         run: |
           set -euo pipefail
-          echo "FULL_LANGS='$FULL_LANGS' GUYING_LANGS='$GUYING_LANGS' EN_UI_LANGS='$EN_UI_LANGS'" > /tmp/langs.env
-          shot() { # $1 語言 $2 輸出 $3 only
-            SCREENSHOT_ONLY=$3 SCREENSHOT_OUT=$2 SCREENSHOT_LANG=$1 flutter test --no-pub screenshots/store_screenshots_test.dart > /tmp/shot.log 2>&1 \
-              || { grep -E "Error|Exception|Expected|Bad state|store_screenshots_test.dart:" /tmp/shot.log | head -10 | while IFS= read -r line; do echo "::error::$1 $line"; done; exit 1; }
-          }
-          for l in $FULL_LANGS; do shot $l /tmp/shots/$l ''; done
-          for l in $GUYING_LANGS; do shot $l /tmp/shots/$l guying; done
-          if [ -n "$EN_UI_LANGS" ]; then shot en /tmp/shots/en-ui ''; shot en /tmp/shots/en-ui guying; ls /tmp/shots/en-ui; fi
+          case "$L" in nl|sv) UI=en ;; *) UI=$L ;; esac
+          SCREENSHOT_OUT=/tmp/shots SCREENSHOT_LANG=$UI flutter test --no-pub screenshots/store_screenshots_test.dart > /tmp/shot.log 2>&1 \
+            || { grep -E "Error|Exception|Expected|Bad state|store_screenshots_test.dart:" /tmp/shot.log | head -15 | while IFS= read -r line; do echo "::error::$L $line"; done; exit 1; }
+          ls /tmp/shots
+
+      - name: 排版
+        env:
+          L: ${{ matrix.lang }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq libraqm0 libfribidi0 > /dev/null
+          pip install --quiet pillow
+          mkdir -p /tmp/out/screenshots-$L
+          python3 - <<'PY'
+          import importlib.util, os, shutil, tempfile, glob
+          L=os.environ['L']; d=f'_content/store/screenshots-{L}'
+          spec=importlib.util.spec_from_file_location('mk',f'{d}/make.py')
+          m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          tmp=tempfile.mkdtemp(); m.HERE=tmp
+          raws=sorted(glob.glob('/tmp/shots/raw-0[1-8].png')); assert len(raws)==8,raws
+          assert len(m.ITEMS)==8,len(m.ITEMS)
+          m.main(raws)
+          for f in sorted(glob.glob(f'{tmp}/screenshot-0*.png')): shutil.copy(f,f'/tmp/out/screenshots-{L}')
+          print(L, sorted(os.listdir(f'/tmp/out/screenshots-{L}')))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.lang }}
+          path: /tmp/out
+          retention-days: 7
+
+  commit:
+    needs: shots
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 決定內容分支
+        id: ref
+        env:
+          TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+          BR: ${{ github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads "https://x-access-token:${TOKEN}@github.com/lawrence124875/iching-content.git" "$BR" > /dev/null 2>&1; then
+            echo "ref=$BR" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: 取得內容分支（可寫）
         uses: actions/checkout@v5
@@ -138,52 +179,17 @@ jobs:
           ref: ${{ steps.ref.outputs.ref }}
           path: _cw
 
-      - name: 排版並推回內容分支
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/art
+          pattern: shots-*
+          merge-multiple: true
+
+      - name: 推回內容分支
         run: |
           set -euo pipefail
-          sudo apt-get install -y -qq libraqm0 libfribidi0 > /dev/null
-          pip install --quiet pillow
-          python3 - <<'PY'
-          import importlib.util, os, shutil, tempfile, glob
-          T={'zh-Hant':('搭配明代古圖學看象','《斷易天機》1597 木刻原圖'),
-             'zh-Hans':('搭配明代古图学看象','《断易天机》1597 木刻原图'),
-             'en':('Learn from Ming Woodcuts','Original 1597 prints from the Duanyi Tianji'),
-             'ja':('明代の古図で象を学ぶ','『断易天機』1597年の木版画'),
-             'ko':('명나라 옛 그림으로 상 읽기','『단역천기』 1597년 목판화 원본'),
-             'vi':('Học xem tượng qua tranh cổ','Tranh khắc gỗ Đoán Dịch Thiên Cơ, 1597'),
-             'es':('Aprende con grabados Ming','Grabados originales del Duanyi Tianji, 1597'),
-             'pt-BR':('Aprenda com xilogravuras Ming','Gravuras originais do Duanyi Tianji, 1597'),
-             'id':('Belajar dari gambar kuno Ming','Cetakan kayu asli Duanyi Tianji, 1597'),
-             'th':('เรียนดูภาพจากภาพโบราณสมัยหมิง','ภาพแกะไม้ต้นฉบับ Duanyi Tianji ปี 1597'),
-             'ar':('تعلّم من رسوم عهد مينغ','رسوم خشبية أصلية من Duanyi Tianji، 1597'),
-             'de':('Lernen mit Ming-Holzschnitten','Originaldrucke aus dem Duanyi Tianji, 1597'),
-             'fr':('Apprendre avec les gravures Ming','Gravures originales du Duanyi Tianji, 1597'),
-             'it':('Impara dalle xilografie Ming','Stampe originali del Duanyi Tianji, 1597'),
-             'tr':('Ming gravürleriyle öğren','Duanyi Tianji’nin 1597 tarihli özgün baskıları'),
-             'pl':('Ucz się z drzeworytów Ming','Oryginalne odbitki z Duanyi Tianji, 1597'),
-             'nl':('Leer van Ming-houtsneden','Originele prenten uit de Duanyi Tianji, 1597'),
-             'sv':('Lär av träsnitt från Ming','Originaltryck ur Duanyi Tianji, 1597')}
-          import re
-          env=dict(re.findall(r"(\w+)='([^']*)'",open('/tmp/langs.env').read()))
-          FULL=env['FULL_LANGS'].split(); GUY=env['GUYING_LANGS'].split(); ENUI=env['EN_UI_LANGS'].split()
-          def load(l):
-              d=f'_cw/store/screenshots-{l}'
-              spec=importlib.util.spec_from_file_location('mk',f'{d}/make.py')
-              m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-              tmp=tempfile.mkdtemp(); m.HERE=tmp; return m,tmp,d
-          def full(l,src):
-              raws=sorted(glob.glob(f'{src}/raw-0[1-8].png')); assert len(raws)==8,(l,raws)
-              m,tmp,d=load(l); m.main(raws)
-              for f in sorted(glob.glob(f'{tmp}/screenshot-0*.png')): shutil.copy(f,d)
-              print('full',l)
-          def guying(l,src):
-              t1,t2=T[l]; m,tmp,d=load(l); m.ITEMS=[(t1,t2,'',100,2210)]
-              m.main([f'{src}/raw-09.png'])
-              shutil.copy(f'{tmp}/screenshot-01.png',f'{d}/screenshot-guying.png'); print('guying',l)
-          for l in FULL: full(l,f'/tmp/shots/{l}')
-          for l in GUY: guying(l,f'/tmp/shots/{l}')
-          for l in ENUI: full(l,'/tmp/shots/en-ui'); guying(l,'/tmp/shots/en-ui')
-          PY
+          ls /tmp/art
+          for d in /tmp/art/screenshots-*; do cp "$d"/screenshot-0*.png "_cw/store/$(basename "$d")/"; done
           cd _cw
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

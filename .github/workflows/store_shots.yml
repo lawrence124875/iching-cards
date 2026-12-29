@@ -124,7 +124,7 @@ jobs:
           set -euo pipefail
           case "$L" in nl|sv) UI=en ;; *) UI=$L ;; esac
           SCREENSHOT_OUT=/tmp/shots SCREENSHOT_LANG=$UI flutter test --no-pub screenshots/store_screenshots_test.dart > /tmp/shot.log 2>&1 \
-            || { grep -A12 "EXCEPTION CAUGHT" /tmp/shot.log | head -40; grep -E "Expected|Actual|Bad state|store_screenshots_test.dart:" /tmp/shot.log | head -8 | while IFS= read -r line; do echo "::error::$L $line"; done; exit 1; }
+            || { grep DBG /tmp/shot.log; grep -A12 "EXCEPTION CAUGHT" /tmp/shot.log | head -40; grep -E "Expected|Actual|Bad state|store_screenshots_test.dart:" /tmp/shot.log | head -8 | while IFS= read -r line; do echo "::error::$L $line"; done; exit 1; }
           ls /tmp/shots
 
       - name: 排版

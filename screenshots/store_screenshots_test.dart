@@ -164,6 +164,8 @@ void main() {
     await _settle(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, topicName(en, QuestionTopic.career)));
     await _settle(tester);
+    debugPrint('DBG chip=${find.widgetWithText(ChoiceChip, topicName(en, QuestionTopic.career)).evaluate().length} '
+        'label=${find.text(topicName(en, QuestionTopic.career)).evaluate().length}');
     await tester.tap(find.widgetWithText(FilledButton, en.drawFlip));
     await _settle(tester, frames: 120);
     await shot(1);
@@ -174,6 +176,8 @@ void main() {
     final reading = (await services.content.hexagram(15))!.readings[0];
     await _scrollTo(tester, find.text(reading.title), top: 8);
     await shot(2);
+    debugPrint('DBG topicSrc=${(await tester.runAsync(() => topicSource.load(L10n.language.contentFolder))) != null} '
+        'forYou=${find.text(en.sectionForYou).evaluate().length}');
     await _scrollTo(tester, find.text(en.sectionTopic(topicName(en, QuestionTopic.career))), top: 8);
     await shot(3);
 

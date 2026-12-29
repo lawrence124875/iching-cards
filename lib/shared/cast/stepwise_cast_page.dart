@@ -51,18 +51,18 @@ class _StepwiseCastPageState extends State<StepwiseCastPage> {
 
   bool _checking = false;
 
-  /// 今天第一次免費起卦：看解讀前先播插頁（HANDOFF §2.1），只播一次。
-  bool _adDue = false;
+  /// 通過次數檢查（第一擲前）；擲完開解讀時才 commit 扣次數，中途離開不扣（2026-12-29）。
+  CastPass? _pass;
 
   /// 每一卦（六擲）只在第一擲前檢查一次免費次數（HANDOFF §2.1）。
   Future<bool> _allowed() async {
     if (_tosses.isNotEmpty) return true;
     if (_checking) return false;
     _checking = true;
-    final pass = await ensureCanCast(context);
+    final pass = await ensureCanCast(context, defer: true);
     _checking = false;
     if (pass == null || !mounted) return false;
-    _adDue = pass.interstitial;
+    _pass = pass;
     return true;
   }
 
@@ -72,11 +72,12 @@ class _StepwiseCastPageState extends State<StepwiseCastPage> {
   }
 
   Future<void> _openReading(List<LineValue> lines) async {
-    if (_adDue) {
-      _adDue = false;
-      await pauseBeforeReading(context);
-      if (!mounted) return;
+    final pass = _pass;
+    _pass = null; // 只扣一次（重看解讀不再扣）
+    if (pass != null && await pass.commit() && mounted) {
+      await pauseBeforeReading(context); // 今天第一次免費起卦：看解讀前先播插頁（HANDOFF §2.1）
     }
+    if (!mounted) return;
     final cast = CastResult(methodId: _method.id, lines: lines);
     final done = widget.onDone;
     if (done != null) return done(context, cast, _question);
@@ -172,7 +173,7 @@ class _StepwiseCastPageState extends State<StepwiseCastPage> {
         TextButton(
             onPressed: () => setState(() {
                   _tosses.clear();
-                  _adDue = false;
+                  _pass = null; // 重擲：第一擲前重新檢查次數
                 }),
             child: Text(l.coinsRestart)),
       ],

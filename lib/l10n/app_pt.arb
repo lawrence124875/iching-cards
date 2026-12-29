@@ -186,6 +186,7 @@
   "premiumTerms": "A assinatura é renovada automaticamente. Você pode cancelar quando quiser no Google Play, em Pagamentos e assinaturas; o Premium continua até o fim do período atual.",
   "premiumThanks": "Sua assinatura está ativa. Obrigado pelo apoio!",
   "premiumPurchaseFailed": "A compra não foi concluída. Nada foi cobrado.",
+  "premiumPaymentPending": "O pagamento está em processamento. A assinatura será ativada automaticamente ao concluir; não compre de novo.",
   "premiumRestoreNone": "Nenhuma assinatura encontrada para restaurar.",
   "castLimitTitle": "Você já usou as consultas gratuitas de hoje",
   "castLimitBody": "Assista a um anúncio curto para mais uma consulta, ou assine o Premium para consultas ilimitadas e sem anúncios.",

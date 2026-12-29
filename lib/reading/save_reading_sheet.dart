@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/services.dart';
 import '../app/theme.dart';
 import '../core/iching/cast_result.dart';
+import '../core/journal/journal_filter.dart';
 import '../core/journal/journal_entry.dart';
 import '../core/journal/journal_reminders.dart';
 import '../core/events/event_bus.dart';
@@ -37,7 +38,10 @@ Future<bool> journalHasRoom(BuildContext context) async {
   final journal = s.journal;
   if (s.isPremium || journal == null) return true;
   final max = s.limits.journalMax + await s.journalBonus.extra();
-  if ((await journal.all()).length < max) return true;
+  // 只算看得到的卦記（最近 journalDays 天）：較早的已上鎖、免費版看不到也刪不掉，不應佔名額（2026-12-29 Lawrence 同意修正）。
+  final cutoff = JournalFilter.freeCutoff(DateTime.now(), s.limits.journalDays);
+  final visible = (await journal.all()).where((e) => !e.createdAt.isBefore(cutoff)).length;
+  if (visible < max) return true;
   if (!context.mounted) return false;
   final l = context.l10n;
   s.events.emit(const HitFreeLimit(type: 'journal'));

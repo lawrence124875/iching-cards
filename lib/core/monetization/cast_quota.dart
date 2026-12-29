@@ -86,6 +86,12 @@ class CastQuota {
 
   String _castDay = ''; // 訂閱戶起卦的日期（只在記憶體，重開 App 會忘記，可接受）
 
+  /// 下一次記錄會不會用到今天的免費次數（不是獎勵換來的）：延後扣次數時，先決定要不要預載插頁。
+  Future<bool> nextIsDailyFree() async {
+    await _ensure();
+    return _used < limits.castsPerDay;
+  }
+
   /// 今天剩幾次免費（不含獎勵）；顯示用。
   Future<int> freeLeft() async {
     await _ensure();

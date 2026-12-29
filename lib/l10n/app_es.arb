@@ -186,6 +186,7 @@
   "premiumTerms": "La suscripción se renueva automáticamente. Puedes cancelarla cuando quieras en Google Play, en Pagos y suscripciones; conservas Premium hasta el final del período en curso.",
   "premiumThanks": "Tu suscripción está activa. ¡Gracias por tu apoyo!",
   "premiumPurchaseFailed": "La compra no se completó. No se te ha cobrado nada.",
+  "premiumPaymentPending": "El pago se está procesando. La membresía se activará sola al completarse; no vuelvas a comprar.",
   "premiumRestoreNone": "No se encontró ninguna suscripción para restaurar.",
   "castLimitTitle": "Ya usaste las consultas gratuitas de hoy",
   "castLimitBody": "Mira un anuncio breve para una consulta más, o hazte Premium para consultas ilimitadas y sin anuncios.",

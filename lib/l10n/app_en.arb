@@ -541,6 +541,7 @@
   "premiumTerms": "Subscriptions renew automatically. Cancel anytime in Google Play under Payments & subscriptions; you keep Premium until the end of the current period.",
   "premiumThanks": "You’re subscribed. Thank you for your support!",
   "premiumPurchaseFailed": "The purchase wasn’t completed. You haven’t been charged.",
+  "premiumPaymentPending": "Payment is processing. Premium unlocks automatically once it’s complete; please don’t buy again.",
   "premiumRestoreNone": "No subscription found to restore.",
   "castLimitTitle": "You’ve used today’s free casts",
   "castLimitBody": "Watch a short ad for one more cast, or go Premium for unlimited casts and no ads.",

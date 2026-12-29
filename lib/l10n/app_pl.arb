@@ -186,6 +186,7 @@
   "premiumTerms": "Subskrypcja odnawia się automatycznie. Możesz ją anulować w każdej chwili w Google Play w sekcji Płatności i subskrypcje; Premium pozostaje aktywne do końca bieżącego okresu.",
   "premiumThanks": "Subskrypcja aktywna. Dziękujemy za wsparcie!",
   "premiumPurchaseFailed": "Zakup nie został dokończony. Nie pobrano opłaty.",
+  "premiumPaymentPending": "Płatność jest przetwarzana. Premium odblokuje się automatycznie po jej zakończeniu – nie kupuj ponownie.",
   "premiumRestoreNone": "Nie znaleziono subskrypcji do przywrócenia.",
   "castLimitTitle": "Dzisiejsze darmowe rzuty zostały wykorzystane",
   "castLimitBody": "Obejrzyj krótką reklamę, aby uzyskać jeszcze jeden rzut, albo przejdź na Premium: nieograniczone rzuty i bez reklam.",

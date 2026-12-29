@@ -4,6 +4,7 @@ import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../core/content/hexagram_content.dart';
 import '../../core/eastern/birth_profile.dart';
+import '../../core/topics/question_topic.dart';
 import '../../core/iching/cast_result.dart';
 import '../../core/iching/hexagram_table.dart';
 import '../../core/journal/journal_entry.dart';
@@ -332,7 +333,12 @@ class _JournalEntryPageState extends State<JournalEntryPage> {
                   MeihuaCast.fromCastResult(cast, monthBranch: LunarMoment.fromDateTime(e.createdAt).monthBranch);
               return meihua != null
                   ? MeihuaReadingPage(cast: meihua, question: e.question, review: true)
-                  : ReadingPage(cast: cast, question: e.question, readingIndex: e.readingIndex, review: true);
+                  : ReadingPage(
+                      cast: cast,
+                      question: e.question,
+                      readingIndex: e.readingIndex,
+                      review: true,
+                      topic: QuestionTopic.tryParse(e.topic));
             },
           )),
           child: Text(l.journalViewReading),

@@ -8,6 +8,7 @@ import '../../core/journal/journal_filter.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/adaptive_layout.dart';
 import 'journal_list_page.dart';
+import 'year_review_page.dart';
 
 /// 卦記統計：總數、寫過回顧的、各起卦方式、最常出現的卦、雙卦交叉的事後回饋。
 /// 免費版只統計看得到的（最近 [FreeLimits.journalDays] 天）。
@@ -60,6 +61,17 @@ class _Stats extends StatelessWidget {
     return ListView(
       padding: readablePadding(context, top: 16, bottom: 40),
       children: [
+        // 年度卦記回顧入口（2026-12，HANDOFF §4）
+        Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          child: ListTile(
+            leading: Icon(Icons.auto_awesome_outlined, color: QianColors.earth),
+            title: Text(l.yearReview),
+            subtitle: Text(l.yearReviewEntry),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const YearReviewPage())),
+          ),
+        ),
         Text(l.journalStatsTotal(entries.length), style: t.headlineSmall),
         const SizedBox(height: 4),
         Text(l.journalStatsReviewed(stats.reviewed), style: t.bodyMedium?.copyWith(color: QianColors.textSub)),

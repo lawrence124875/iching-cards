@@ -51,6 +51,22 @@
   "questionTitle": "想問的事",
   "questionHint": "用一兩句話寫下心裡想著的事（可不填）",
   "questionPromptLink": "寫下想問的事（可不填）",
+  "topicPromptLink": "選擇問事主題（選填）",
+  "topicSheetTitle": "這次想問哪方面？",
+  "topicSheetNote": "選了主題，解讀會多一段針對這件事的建議。",
+  "topicNone": "不指定",
+  "topicLove": "感情",
+  "topicCareer": "工作",
+  "topicWealth": "財運",
+  "topicHealth": "健康",
+  "topicStudy": "學業",
+  "topicDecision": "抉擇",
+  "topicShown": "主題：{topic}",
+  "@topicShown": {"placeholders": {"topic": {"type": "String"}}},
+  "sectionTopic": "就此事而言・{topic}",
+  "@sectionTopic": {"placeholders": {"topic": {"type": "String"}}},
+  "topicLockedNote": "訂閱會員後，可以看完整的具體建議。",
+  "topicUnlock": "解鎖完整建議",
   "questionShown": "問：{question}",
   "@questionShown": {
     "placeholders": {
@@ -906,6 +922,16 @@
   },
   "libraryTitle": "六十四卦",
   "libraryDesc": "逐卦看卦象、卦辭、爻辭與解讀",
+  "relationsTitle": "卦與卦的關係",
+  "relationHu": "互卦",
+  "relationHuDesc": "取二到四爻、三到五爻重組成卦，看藏在事情內部的層面。",
+  "relationCuo": "錯卦",
+  "relationCuoDesc": "六爻陰陽全部相反，看事情的另一面。",
+  "relationZong": "綜卦",
+  "relationZongDesc": "整卦上下顛倒，換到對方的位置看同一件事。",
+  "relationZongSelfDesc": "上下顛倒後仍是本卦：這一卦從哪一端看都一樣，綜卦就是自己。",
+  "relationSame": "與本卦相同",
+  "relationsLesson": "課程：卦與卦的關係",
   "quizTitle": "認卦練習",
   "quizDesc": "看卦象選卦名，答錯的卦會多出現幾次",
   "quizPrompt": "這是哪一卦？",
@@ -1059,6 +1085,43 @@
     "placeholders": {
       "days": {
         "type": "int"
+      }
+    }
+  },
+  "yearReview": "年度回顧",
+  "yearReviewEntry": "看這一年最常遇到的卦與各月紀錄",
+  "yearReviewTitle": "{year} 年度回顧",
+  "@yearReviewTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearReviewBusiest": "{month}起卦最多",
+  "@yearReviewBusiest": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "yearReviewHex": "年度之卦",
+  "yearReviewMonths": "各月卦數",
+  "yearReviewNotes": "你寫下的回顧",
+  "yearReviewEmpty": "這一年還沒有卦記。起卦後存進卦記，就能在這裡回顧一整年。",
+  "yearReviewFew": "紀錄還不多，回顧會隨著卦記累積更完整。",
+  "yearReviewLockedTitle": "完整年度回顧",
+  "yearReviewLockedBody": "會員可以看全年的卦記，加上各月卦數、最常出現的五個卦和你寫下的回顧。",
+  "yearReviewUnlock": "成為會員看完整回顧",
+  "yearReviewShareText": "我的 {year} 易經年度回顧\n用「謙卦」抽一張易經卦卡：{url}",
+  "@yearReviewShareText": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
       }
     }
   },

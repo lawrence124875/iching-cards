@@ -14,6 +14,7 @@ import '../../shared/widgets/card_face.dart';
 import '../../shared/widgets/flip_card.dart';
 import '../../shared/premium/ad_banner.dart';
 import '../../shared/premium/cast_gate.dart';
+import '../../core/topics/question_topic.dart';
 import '../../shared/widgets/question_dialog.dart';
 
 /// 簡單抽卡：靜心 → 點牌翻開 → 看解讀。
@@ -28,6 +29,7 @@ class _DrawPageState extends State<DrawPage> {
   static const _method = SimpleDraw();
   CastResult? _cast;
   String _question = '';
+  QuestionTopic? _topic;
 
   bool _checking = false;
 
@@ -51,7 +53,7 @@ class _DrawPageState extends State<DrawPage> {
       if (!mounted) return;
     }
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ReadingPage(cast: cast, question: _question)),
+      MaterialPageRoute<void>(builder: (_) => ReadingPage(cast: cast, question: _question, topic: _topic)),
     );
   }
 
@@ -65,18 +67,27 @@ class _DrawPageState extends State<DrawPage> {
     final t = Theme.of(context).textTheme;
     final cast = _cast;
     final l = context.l10n;
-    final prompt = [
-      Text(
+    final promptText = Text(
         cast == null ? l.drawPromptBefore : l.drawPromptAfter,
         style: t.bodyMedium?.copyWith(color: QianColors.textSub),
         textAlign: TextAlign.center,
+      );
+    // 翻牌後就不再寫想問的事（存進卦記時仍可修改）
+    final links = <Widget>[
+      // 想問的事與問事主題放同一列（小手機橫放時不多佔高度）
+      Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (cast == null)
+            QuestionPrompt(question: _question, onChanged: (q) => setState(() => _question = q))
+          else if (_question.isNotEmpty)
+            QuestionPrompt(question: _question, onChanged: (_) {}, enabled: false),
+          TopicPrompt(topic: _topic, onChanged: (t) => setState(() => _topic = t), enabled: cast == null),
+        ],
       ),
-      // 翻牌後就不再寫想問的事（存進卦記時仍可修改）
-      if (cast == null)
-        QuestionPrompt(question: _question, onChanged: (q) => setState(() => _question = q))
-      else if (_question.isNotEmpty)
-        QuestionPrompt(question: _question, onChanged: (_) {}, enabled: false),
     ];
+    final prompt = [promptText, ...links];
     final card = Center(
       child: AspectRatio(
         aspectRatio: 0.62,
@@ -144,7 +155,8 @@ class _DrawPageState extends State<DrawPage> {
                           child: SingleChildScrollView(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
-                              children: [...prompt, const SizedBox(height: 24), ...buttons],
+                              // 小手機橫放高度不夠：主按鈕排在想問的事／主題前面，免得被擠出畫面
+                              children: [promptText, const SizedBox(height: 12), buttons.first, ...links, ...buttons.skip(1)],
                             ),
                           ),
                         ),

@@ -42,6 +42,10 @@ for lang in $LANGS; do
     cp "$src/$lang/cross/templates.json" "assets/content/$lang/cross-templates.json"
     n_cross=$((n_cross + 1))
   fi
+  # 問事主題模板（<語言>/topics/templates.json → topic-templates.json；16 語）
+  if [ -e "$src/$lang/topics/templates.json" ]; then
+    cp "$src/$lang/topics/templates.json" "assets/content/$lang/topic-templates.json"
+  fi
   # 東方命理（紫微／八字）模板與課程（<語言>/eastern/templates.json → eastern-templates.json；
   # lessons/ziwei-NN.json、bazi-NN.json → ziwei-lesson-NN.json、bazi-lesson-NN.json）
   if [ -e "$src/$lang/eastern/templates.json" ]; then

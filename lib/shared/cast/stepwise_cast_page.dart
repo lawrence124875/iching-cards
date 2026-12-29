@@ -127,14 +127,20 @@ class _StepwiseCastPageState extends State<StepwiseCastPage> {
           child: Text(widget.note!(l), textAlign: TextAlign.center, style: t.bodySmall),
         ),
       // 擲完六次就不再寫想問的事（存進卦記時仍可修改）
-      QuestionPrompt(
-        question: _question,
-        onChanged: (q) => setState(() => _question = q),
-        enabled: !_done,
+      // 想問的事與問事主題（選填）放同一列；雙卦交叉走自己的頁面，不顯示主題
+      Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          QuestionPrompt(
+            question: _question,
+            onChanged: (q) => setState(() => _question = q),
+            enabled: !_done,
+          ),
+          if (widget.onDone == null)
+            TopicPrompt(topic: _topic, onChanged: (t) => setState(() => _topic = t), enabled: !_done),
+        ],
       ),
-      // 問事主題（選填）；雙卦交叉走自己的頁面，不顯示
-      if (widget.onDone == null)
-        TopicPrompt(topic: _topic, onChanged: (t) => setState(() => _topic = t), enabled: !_done),
     ];
     final lineTable = LayoutBuilder(
       builder: (context, box) => Center(

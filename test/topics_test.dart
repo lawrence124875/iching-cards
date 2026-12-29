@@ -43,7 +43,8 @@ void main() {
       : <File>[];
   test('各語言主題模板 6 主題 × 5 級都有文字（有匯入內容時）', () {
     final found = files.where((f) => f.existsSync()).toList();
-    if (files.isNotEmpty) expect(found.length, greaterThanOrEqualTo(16), reason: '應有 16 語模板');
+    // 內容分支還沒合併時 CI 可能取 main（沒有模板）：只要有一語有模板，就要求 16 語齊全
+    if (found.isNotEmpty) expect(found.length, greaterThanOrEqualTo(16), reason: '應有 16 語模板');
     for (final f in found) {
       final c = TopicContent(jsonDecode(f.readAsStringSync()) as Map<String, dynamic>);
       for (final t in QuestionTopic.values) {

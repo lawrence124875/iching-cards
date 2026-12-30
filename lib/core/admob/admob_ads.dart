@@ -67,6 +67,28 @@ class AdMobAds implements AdService {
     }
   }
 
+  /// 使用統計的地區判斷（UsageSharing.applyRegion）：只查同意資訊、不顯示表單，訂閱戶也會呼叫。
+  /// true＝需要先同意的地區（歐洲經濟區、英國、瑞士等）；false＝不需要；null＝查不到。
+  static Future<bool?> usageConsentRequired() async {
+    final done = Completer<bool>();
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () { if (!done.isCompleted) done.complete(true); },
+      (FormError e) { if (!done.isCompleted) done.complete(false); },
+    );
+    final ok = await done.future.timeout(const Duration(seconds: 15), onTimeout: () => false);
+    if (!ok) return null;
+    switch (await ConsentInformation.instance.getConsentStatus()) {
+      case ConsentStatus.notRequired:
+        return false;
+      case ConsentStatus.required:
+      case ConsentStatus.obtained:
+        return true;
+      case ConsentStatus.unknown:
+        return null;
+    }
+  }
+
   Future<void> _gatherConsent() {
     final done = Completer<void>();
     ConsentInformation.instance.requestConsentInfoUpdate(

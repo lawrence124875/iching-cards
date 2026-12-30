@@ -28,7 +28,8 @@ Future<void> main() async {
   // 失敗不影響 App（統計不送、遠端開關全照預設）。
   final sharingStore = FileUsageSharingStore();
   final sharing = await sharingStore.load();
-  final telemetry = await FirebaseTelemetry.init(featureIds: registeredFeatures.map((f) => f.id), sharing: sharing);
+  final telemetry =
+      await FirebaseTelemetry.init(featureIds: registeredFeatures.map((f) => f.id), sharing: sharing.effective);
   final usage = UsageSharing(initial: sharing, store: sharingStore, apply: telemetry.setSharing);
   _registerFontLicenses();
   // 無邊框畫面（Android 15 起 targetSdk 35 的預設；這裡讓舊版 Android 也一致）：
@@ -73,6 +74,8 @@ Future<void> main() async {
   HomeWidgetSync.enabled = true; // 今日一卦桌面小工具（Android）
   runApp(AppServices(services: services, child: const IchingApp()));
   appStarted = true;
+  // 使用統計依地區決定預設（歐洲等地要使用者打開才蒐集）；背景執行，免費與訂閱都要
+  unawaited(usage.applyRegion(AdMobAds.usageConsentRequired));
   syncAds();
 }
 

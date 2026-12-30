@@ -112,15 +112,75 @@ void main() {
   });
 
   test('使用統計開關：存檔並通知 Firebase，同值不重複通知', () async {
-    final store = MemoryUsageSharingStore();
+    final store = MemoryUsageSharingStore(const UsageSharingState(regionDefault: true));
     final applied = <bool>[];
     final u = UsageSharing(initial: await store.load(), store: store, apply: (v) async => applied.add(v));
     expect(u.enabled.value, isTrue);
     await u.set(false);
     await u.set(false);
-    expect(store.value, isFalse);
+    expect(store.value.choice, isFalse);
     expect(applied, [false]);
     await u.set(true);
     expect(applied, [false, true]);
+  });
+
+  group('使用統計依地區的預設值', () {
+    Future<(UsageSharing, MemoryUsageSharingStore, List<bool>)> make(UsageSharingState st) async {
+      final store = MemoryUsageSharingStore(st);
+      final applied = <bool>[];
+      return (UsageSharing(initial: await store.load(), store: store, apply: (v) async => applied.add(v)), store, applied);
+    }
+
+    test('第一次啟動、還不知道地區：先不蒐集', () async {
+      final (u, _, _) = await make(const UsageSharingState());
+      expect(u.enabled.value, isFalse);
+    });
+
+    test('歐洲等需要同意的地區：維持關，直到使用者打開', () async {
+      final (u, store, applied) = await make(const UsageSharingState());
+      await u.applyRegion(() async => true);
+      expect(u.enabled.value, isFalse);
+      expect(applied, isEmpty);
+      expect(store.value.regionDefault, isFalse);
+      await u.set(true);
+      expect(u.enabled.value, isTrue);
+      expect(applied, [true]);
+    });
+
+    test('其他地區：查到後自動打開，並記住地區', () async {
+      final (u, store, applied) = await make(const UsageSharingState());
+      await u.applyRegion(() async => false);
+      expect(u.enabled.value, isTrue);
+      expect(applied, [true]);
+      expect(store.value.regionDefault, isTrue);
+      expect(store.value.choice, isNull);
+    });
+
+    test('使用者選過就照他的，地區不影響', () async {
+      final (off, _, a1) = await make(const UsageSharingState(choice: false));
+      await off.applyRegion(() async => false);
+      expect(off.enabled.value, isFalse);
+      expect(a1, isEmpty);
+      final (on, _, a2) = await make(const UsageSharingState(choice: true, regionDefault: true));
+      await on.applyRegion(() async => true);
+      expect(on.enabled.value, isTrue);
+      expect(a2, isEmpty);
+    });
+
+    test('上次在其他地區、這次到歐洲且沒選過：改成關', () async {
+      final (u, _, applied) = await make(const UsageSharingState(regionDefault: true));
+      expect(u.enabled.value, isTrue);
+      await u.applyRegion(() async => true);
+      expect(u.enabled.value, isFalse);
+      expect(applied, [false]);
+    });
+
+    test('查不到地區或出錯：維持現狀', () async {
+      final (u, _, applied) = await make(const UsageSharingState(regionDefault: true));
+      await u.applyRegion(() async => null);
+      await u.applyRegion(() async => throw StateError('offline'));
+      expect(u.enabled.value, isTrue);
+      expect(applied, isEmpty);
+    });
   });
 }

@@ -28,6 +28,23 @@ if grep -qE 'android:(screenOrientation|resizeableActivity)=' "$MANIFEST"; then
 fi
 echo "未鎖方向、可調整大小"
 
+# 使用統計與當機報告預設不蒐集（2026-12-30）：App 啟動後依地區與使用者設定才由 Dart 打開
+# （lib/core/telemetry/usage_sharing.dart；歐洲經濟區、英國、瑞士要使用者自己打開）。
+python3 - "$MANIFEST" << 'PYEOF'
+import sys
+p = sys.argv[1]
+m = open(p, encoding="utf-8").read()
+for key in ("firebase_analytics_collection_enabled", "firebase_crashlytics_collection_enabled"):
+    if key not in m:
+        m = m.replace("    </application>",
+                      f'        <meta-data android:name="{key}" android:value="false" />\n    </application>', 1)
+open(p, "w", encoding="utf-8").write(m)
+PYEOF
+grep -q 'firebase_analytics_collection_enabled" android:value="false"' "$MANIFEST" \
+  && grep -q 'firebase_crashlytics_collection_enabled" android:value="false"' "$MANIFEST" \
+  || { echo "::error::統計預設關閉設定失敗"; exit 1; }
+echo "統計與當機報告預設關閉（啟動後依地區決定）"
+
 # 卦記回顧提醒（flutter_local_notifications）：
 # 1) 通知與開機權限；2) 兩個 receiver——少了它們排程會「成功」但時間到永遠不會跳出，
 #    BootReceiver 讓重開機或更新後自動重新排程（智慧聽覺巡航 2026-09-27 的教訓）；

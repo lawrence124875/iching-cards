@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 // 謙卦「今日一卦」iOS 桌面小工具（對應 Android scripts/android_widget/QiWidget.kt）。
-// App 把今天的卦寫進 App Group（qg_w_*）；這裡比對日期，存的不是今天就顯示「翻開今天的卦」，
+// App 把今天的卦寫進 App Group（qg_w_*；沒有 App Group 時經鑰匙圈 QianShared）；這裡比對日期，存的不是今天就顯示「翻開今天的卦」，
 // 並在零點排一筆 timeline，隔天自動變回未翻狀態。點一下打開 App（首頁「今日」分頁）。
 
 struct Palette {
@@ -36,11 +36,15 @@ private func dayKey(_ d: Date) -> String {
 }
 
 private func entry(at date: Date) -> DailyEntry {
-  let d = UserDefaults(suiteName: QianGroup.id)
-  func s(_ k: String) -> String { d?.string(forKey: "qg_w_" + k) ?? "" }
+  let d = QianGroup.granted.flatMap { UserDefaults(suiteName: $0) }
+  let shared = d == nil ? QianShared.load() : nil
+  func s(_ k: String) -> String { d?.string(forKey: "qg_w_" + k) ?? shared?["qg_w_" + k] as? String ?? "" }
   let lines = s("lines")
   let title = s("title")
-  let prompt = s("prompt")
+  var prompt = s("prompt")
+  // 原因代碼：W1＝讀不到 App 資料（側載沒給共用權限）；W2＝可共用但 App 還沒存過
+  if d == nil && shared == nil { prompt = "小工具讀不到 App 資料，請先開一次 App (W1)" }
+  else if s("day").isEmpty { prompt = "請先開一次 App (W2)" }
   return DailyEntry(
     date: date,
     drawn: s("day") == dayKey(date) && lines.count == 6,

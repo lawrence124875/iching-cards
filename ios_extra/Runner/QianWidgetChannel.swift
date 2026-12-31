@@ -16,6 +16,7 @@ enum QianWidgetChannel {
         let args = call.arguments as? [String: Any] ?? [:]
         let d = UserDefaults(suiteName: QianGroup.id)
         for k in keys { d?.set(args[k] as? String ?? "", forKey: "qg_w_" + k) }
+        QianShared.publish()  // 側載沒給 App Group 時改經鑰匙圈交給小工具
         if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
         result(true)
       case "takeLaunch":
